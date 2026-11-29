@@ -10,7 +10,9 @@ Run the command below from this directory, then open [the local site](http://127
 python -m http.server 8000 --bind 127.0.0.1
 ~~~
 
-Use the arrow keys or WASD to drive, Space to brake and E to explore a stop. Touch controls are available on mobile. The three stop names above the map also open each exhibit directly. Browsers without WebGL show a static panorama.
+The homepage opens with the car parked outside the radar lab. Use the arrow keys or WASD to drive, Space to brake and E to explore a stop. Touch controls are available on mobile. Press M to switch between driving and the island map. The [map link](https://lifengwang666.github.io/?view=map) opens the full route directly.
+
+The route menu opens each exhibit individually. Browsers without WebGL show a still of the laboratory arrival with the exhibits accessible through the menu.
 
 The site uses plain HTML, CSS and JavaScript modules, with Three.js bundled locally. GitHub Pages serves the root of the `main` branch at [lifengwang666.github.io](https://lifengwang666.github.io/).
 

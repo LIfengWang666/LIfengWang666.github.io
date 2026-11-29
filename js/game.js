@@ -24,13 +24,13 @@ const stationNames = {
   investing: 'Trading studio',
 };
 const parkedHints = {
-  lab: 'Open the whiteboard or follow the coast road to the pier.',
+  lab: 'Follow the coast road to the travel pier.',
   pier: 'View the travel photos here, then drive across the bridge to the trading studio.',
   investing: 'Open the studio to explore the trading platform and personal holdings.',
 };
 let drive;
 let world;
-let mode = 'overview';
+let mode = 'loading';
 let animation = 0;
 let previousTime = 0;
 let elapsedTime = 0;
@@ -110,15 +110,15 @@ function enterDrive(focus = true) {
   if (mode !== 'driving') {
     if (document.documentElement.dataset.worldReady !== 'true') return;
     setMode('driving');
+    render();
   }
   if (focus) canvas.focus({ preventScroll: true });
 }
 
-function overview(reset = false) {
-  if (!drive || mode === 'fallback') return;
+function overview() {
+  if (!drive || document.documentElement.dataset.worldReady !== 'true') return;
   clearInput();
-  if (reset) drive.reset();
-  else drive.stop();
+  drive.stop();
   setMode('overview');
   render();
   driveButton?.focus({ preventScroll: true });
@@ -165,14 +165,15 @@ function frame(now) {
   previousTime = now;
   if (!stopDialog.open) {
     if (!reducedMotion.matches) elapsedTime += dt;
-    if (mode === 'driving' && dt > 0) {
+    const driving = mode === 'driving' && (driveKeys.size > 0 || touches.size > 0 || drive.car.speed !== 0);
+    if (driving && dt > 0) {
       const input = activeControls();
       // Bound each physics integration step on lower frame-rate devices.
       const count = Math.ceil(dt / (1 / 60));
       for (let i = 0; i < count; i += 1) drive.step(input, dt / count);
       paint();
     }
-    if (mode === 'driving' || (!reducedMotion.matches && now - lastDraw >= 40)) {
+    if (driving || (!reducedMotion.matches && now - lastDraw >= 40)) {
       render();
       lastDraw = now;
     }
@@ -198,23 +199,46 @@ function showFallback(error) {
 }
 
 document.addEventListener('click', event => {
+  for (const menu of document.querySelectorAll('details[open]')) {
+    if (!menu.contains(event.target)) menu.open = false;
+  }
   const button = event.target.closest?.('[data-action]');
   if (!button) return;
   if (button.dataset.action === 'drive') enterDrive();
   if (button.dataset.action === 'interact') interact(button);
-  if (button.dataset.action === 'reset') recoverAtLab();
-  if (button.dataset.action === 'overview') {
-    const controls = button.closest('details');
-    if (controls) controls.open = false;
-    overview();
+  if (button.dataset.action === 'reset' || button.dataset.action === 'overview') {
+    const menu = button.closest('details');
+    if (menu) menu.open = false;
+    if (button.dataset.action === 'overview') overview();
+    else recoverAtLab();
   }
 });
 
+for (const menu of document.querySelectorAll('details')) {
+  menu.addEventListener('toggle', () => { if (menu.open) pause(); });
+}
+
 document.addEventListener('keydown', event => {
-  if (stopDialog.open || mode === 'fallback' || event.altKey || event.ctrlKey || event.metaKey ||
+  if (stopDialog.open || event.altKey || event.ctrlKey || event.metaKey ||
       event.target.closest?.('dialog, input, select, textarea, [contenteditable="true"]')) return;
+  const menu = document.querySelector('details[open]');
+  if (menu) {
+    if (event.code === 'Escape') {
+      event.preventDefault();
+      menu.open = false;
+      menu.querySelector('summary')?.focus({ preventScroll: true });
+    }
+    return;
+  }
+  if (mode === 'fallback' || mode === 'loading') return;
+  if (!event.repeat && (event.code === 'KeyM' || event.code === 'Escape')) {
+    event.preventDefault();
+    if (mode === 'driving') overview();
+    else enterDrive();
+    return;
+  }
   if (keys.has(event.code)) {
-    if (event.code === 'Space' && event.target.closest?.('button, a[href]')) return;
+    if (event.code === 'Space' && event.target.closest?.('button, a[href], summary')) return;
     if (mode === 'overview' && (keys.get(event.code) === 'forward' || keys.get(event.code) === 'reverse')) enterDrive();
     if (mode !== 'driving') return;
     event.preventDefault();
@@ -222,15 +246,12 @@ document.addEventListener('keydown', event => {
     return;
   }
   if (event.repeat || mode !== 'driving') return;
-  if (event.code === 'KeyE' || (event.code === 'Enter' && !event.target.closest?.('button, a[href]'))) {
+  if (event.code === 'KeyE' || (event.code === 'Enter' && !event.target.closest?.('button, a[href], summary'))) {
     event.preventDefault();
     interact(canvas);
   } else if (event.code === 'KeyR') {
     event.preventDefault();
     recoverAtLab();
-  } else if (event.code === 'Escape') {
-    event.preventDefault();
-    overview();
   }
 });
 document.addEventListener('keyup', event => driveKeys.delete(event.code));
@@ -261,7 +282,7 @@ document.addEventListener('stop:close', () => {
   render();
 });
 document.addEventListener('portfolio:drive', () => enterDrive());
-document.addEventListener('portfolio:overview', () => overview(true));
+document.addEventListener('portfolio:overview', overview);
 window.addEventListener('blur', pause);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -274,21 +295,22 @@ window.addEventListener('resize', render);
 reducedMotion.addEventListener('change', render);
 
 async function initialise() {
+  const openMap = new URLSearchParams(location.search).get('view') === 'map';
+  if (openMap) shell.dataset.startView = 'map';
   document.documentElement.dataset.worldReady = 'loading';
-  setMode('overview');
+  setMode('loading');
   try {
-    const { createWorld, ROAD, ROAD_HALF_WIDTH, SPAWN, LAB, DOCK, INVEST } = await import('./world.js?v=widescreen-1');
+    const { createWorld, ROAD, ROAD_HALF_WIDTH, SPAWN, LAB, DOCK, INVEST } = await import('./world.js?v=harbour-entry-1');
     drive = createDrive(ROAD, ROAD_HALF_WIDTH, SPAWN, LAB, DOCK, INVEST);
     canvas.hidden = false;
     canvas.tabIndex = 0;
     world = createWorld(canvas);
     canvas.addEventListener('webglcontextlost', () => showFallback('WebGL context lost'));
-    render();
     await world.ready;
     if (mode === 'fallback') return;
-    render();
     document.documentElement.dataset.worldReady = 'true';
-    setMode('overview');
+    setMode(openMap ? 'overview' : 'driving');
+    render();
     resumeFrames();
   } catch (error) {
     showFallback(error);

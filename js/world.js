@@ -1,5 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { addCoastalVisitors } from './wildlife-models.js?v=coast-6';
+import { addCoastalEnvironment, surfaceGrain } from './coastal-environment.js';
+import { createSurveyRover } from './survey-rover.js';
 
 export const ROAD = [[-18, 1], [-5, 1], [2, 4], [7, 4], [12, -2], [18, -2], [23, -4.8], [27, -6], [34, -6]];
 export const ROAD_HALF_WIDTH = 2.5;
@@ -21,15 +23,17 @@ const sea = [[-23,-8],[-19,-12],[-8,-12.2],[4,-13.1],[11,-12.9],[17,-14.3],[23.5
 
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-  renderer.setClearColor(0xffffff, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setClearColor(0xc6ded7, 1);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-25, 25, 12, -12, .1, 160);
-  scene.add(new THREE.HemisphereLight(0xfff9ed, 0xb4d2d3, 1.8));
-  const sun = new THREE.DirectionalLight(0xfff2da, 2.3);
-  sun.position.set(-11,36,20);
+  scene.fog = new THREE.FogExp2(0xc5dcd7, .011);
+  const mapCamera = new THREE.OrthographicCamera(-25, 25, 12, -12, .1, 355);
+  const driveCamera = new THREE.PerspectiveCamera(48, 1, .18, 345);
+  scene.add(new THREE.HemisphereLight(0xe6f2ff, 0x95b1be, 1.25));
+  const sun = new THREE.DirectionalLight(0xffeccd, 2.65);
+  sun.position.set(-13,29,16);
   sun.target.position.set(6,0,-2);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024,1024);
@@ -130,30 +134,18 @@ export function createWorld(canvas) {
     return objectTexture(new THREE.CanvasTexture(c),x,y,z,w,h,yaw);
   }
 
-  // A soft contact shadow gives the cutaway a footprint on the page.
-  const shadowCanvas=document.createElement('canvas');
-  shadowCanvas.width=864; shadowCanvas.height=444;
-  const shadowContext=shadowCanvas.getContext('2d');
-  shadowContext.fillStyle='rgba(41,72,77,.23)';
-  shadowContext.filter='blur(13px)';
-  shadowContext.beginPath();
-  sea.forEach(([x,z],i)=>{
-    const sx=432+(x-8.5+.56)*12,sz=222+(z+3.25+.37)*12;
-    if(i)shadowContext.lineTo(sx,sz);else shadowContext.moveTo(sx,sz);
-  });
-  shadowContext.closePath();shadowContext.fill();
-  const footprint=objectTexture(new THREE.CanvasTexture(shadowCanvas),8.5,-1.59,-3.25,72,37,0,-Math.PI/2);
-  footprint.renderOrder=-3;
-  slab(sea,-.92,-1.46,'#75c4c7','#518d9b');
+  const updateEnvironment=addCoastalEnvironment(scene,item,box);
   slab(expand(land,1.052),-.76,-.94,'#abd7cc','#73ada9');
   slab(expand(land,1.024),-.48,-.81,'#efdfad','#d2bc8e');
   slab(land,.04,-.52,'#a8c198','#b9a17d');
-  slab(expand(land,.991),.084,.035,'#acc49f','#96ab89');
+  const grassDetail=surfaceGrain('grass');
+  const grass=slab(expand(land,.991),.084,.035,'#9fba8f','#8d9e81');
+  grass.material[0].map=grassDetail;
   const studioShelf=studioIsland.map(([x,z])=>[30+(x-30)*1.075,-7+(z+7)*1.08]);
   const studioBeach=studioIsland.map(([x,z])=>[30+(x-30)*1.028,-7+(z+7)*1.03]);
   slab(studioShelf,-.74,-.94,'#b4dad1','#8fb7ad');
   slab(studioBeach,-.43,-.78,'#e6d8b3','#cbb68a');
-  slab(studioIsland,.08,-.48,'#9dbba2','#ad9b81');
+  slab(studioIsland,.08,-.48,'#9dbba2','#ad9b81').material[0].map=grassDetail;
 
   // The two edges use the same centreline as the driving model.
   function roadSurface(width,y,color) {
@@ -181,10 +173,10 @@ export function createWorld(canvas) {
       }
       return arc;
     }
-    slab([...left,...turnaround(ROAD.length-1,1),...right.reverse(),...turnaround(0,-1)],y,y-.08,color,color);
+    return slab([...left,...turnaround(ROAD.length-1,1),...right.reverse(),...turnaround(0,-1)],y,y-.08,color,color);
   }
   roadSurface(ROAD_HALF_WIDTH+.15,.145,'#e6dcb9');
-  roadSurface(ROAD_HALF_WIDTH,.178,'#6b7c81');
+  roadSurface(ROAD_HALF_WIDTH,.178,'#5c707d').material[0].map=surfaceGrain('road');
   for(let i=1;i<ROAD.length;i++){
     const [x,z]=ROAD[i-1], [ex,ez]=ROAD[i];
     const dx=ex-x,dz=ez-z,length=Math.hypot(dx,dz), yaw=-Math.atan2(dz,dx);
@@ -273,6 +265,38 @@ export function createWorld(canvas) {
   }
   rod([mastX-1.55,7.52,mastZ],[mastX+1.45,7.52,mastZ],.075,ink);
   post(mastX,7.93,mastZ,.12,.17,orange);
+  // An outdoor direction-finding dial links the laboratory to its whiteboard.
+  const dialX=-7.00,dialZ=-2.35;
+  for(const [dx,dz] of [[-.46,.27],[.46,.27],[0,-.48]]){
+    rod([dialX+dx,.10,dialZ+dz],[dialX,1.43,dialZ],.105,'#826747');
+    post(dialX+dx,.14,dialZ+dz,.105,.12,ink,'hex');
+  }
+  item('round','#ad784a',[dialX,1.97,dialZ],[1.42,.15,1.42],[Math.PI/2,0,0]);
+  const dialCanvas=document.createElement('canvas');
+  dialCanvas.width=256;dialCanvas.height=256;
+  const dialContext=dialCanvas.getContext('2d');
+  dialContext.translate(128,128);
+  dialContext.fillStyle='#203e45';
+  dialContext.beginPath();dialContext.arc(0,0,121,0,TAU);dialContext.fill();
+  for(const radius of [34,64,95,112]){
+    dialContext.strokeStyle=radius===112?'#dab57f':'#71958f';
+    dialContext.lineWidth=radius===112?5:2;
+    dialContext.beginPath();dialContext.arc(0,0,radius,0,TAU);dialContext.stroke();
+  }
+  for(let notch=0;notch<36;notch++){
+    const theta=notch*TAU/36;
+    const start=notch%3===0?90:102;
+    dialContext.strokeStyle=notch%3===0?'#eadac0':'#aac0a9';
+    dialContext.lineWidth=notch%3===0?3:2;
+    dialContext.beginPath();
+    dialContext.moveTo(start*Math.cos(theta),start*Math.sin(theta));
+    dialContext.lineTo(109*Math.cos(theta),109*Math.sin(theta));dialContext.stroke();
+  }
+  dialContext.fillStyle='#f5b562';dialContext.strokeStyle='#f5b562';dialContext.lineWidth=5;
+  dialContext.beginPath();dialContext.moveTo(-15,13);dialContext.lineTo(68,-66);dialContext.stroke();
+  dialContext.beginPath();dialContext.moveTo(72,-73);dialContext.lineTo(52,-65);dialContext.lineTo(65,-54);dialContext.fill();
+  dialContext.beginPath();dialContext.arc(0,0,7,0,TAU);dialContext.fill();
+  objectTexture(new THREE.CanvasTexture(dialCanvas),dialX,1.97,dialZ+.081,1.4,1.4);
   // Two panel banks and a ladder give the research building a serviceable roof.
   for(const cx of [-15.7,-14.20]){
     box(cx,3.55,-3.73,1.37,.09,1.58,'#638088');
@@ -468,7 +492,7 @@ export function createWorld(canvas) {
 
   // The coastal visitors share the same faceted primitives as the landscape.
   function pikachu(x,z) {
-    const scale=1.48;
+    const scale=1.15;
     const ground=y=>.08+(y-.08)*scale;
     const yellow='#f3c533',black='#202b31',cheek='#d83d2e';
     const oval=(color,dx,y,dz,w,h,d,tilt=0)=>
@@ -633,31 +657,8 @@ export function createWorld(canvas) {
     post(x,-.15,z,.04,.29,ink);
   }
 
-  const carRoot=new THREE.Group(); scene.add(carRoot);
-  // Compact field survey van; the hood, headlamps and front bumper face +x.
-  const carBox=(x,y,z,w,h,d,color)=>box(x,y,z,w,h,d,color,[0,0,0],carRoot);
-  carBox(-.05,.39,0,2.03,.30,1.16,ink);
-  carBox(-.02,.58,0,2.05,.35,1.14,orange);
-  carBox(.67,.78,0,.68,.16,1.08,'#f28a49');
-  carBox(-.39,.93,0,1.17,.49,1.03,'#e6e5cc');
-  carBox(-.38,1.226,0,1.30,.13,1.14,'#f5eccb');
-  for(const side of [-1,1]){
-    carBox(-.63,.98,side*.526,.42,.32,.025,'#557b86');
-    carBox(-.13,.98,side*.526,.42,.32,.025,'#688d98');
-    carBox(-.35,.74,side*.59,1.13,.075,.044,ivory);
-    carBox(1.025,.63,side*.35,.07,.17,.20,'#fff2ba');
-    carBox(-1.035,.61,side*.40,.055,.13,.14,'#c83e32');
-  }
-  carBox(.208,.99,0,.036,.35,.89,'#648b98');
-  carBox(-.99,1.0,0,.036,.31,.80,'#557c85');
-  carBox(1.063,.40,0,.13,.12,1.13,ivory);
-  carBox(-1.09,.39,0,.11,.12,1.12,ivory);
-  for(const xx of [-.71,.65])for(const side of [-1,1]){
-    item('round','#26383c',[xx,.31,side*.584],[.59,.19,.59],[Math.PI/2,0,0],carRoot);
-    item('round','#a9a99b',[xx,.31,side*.682],[.28,.032,.28],[Math.PI/2,0,0],carRoot);
-  }
-  carBox(-.49,1.348,0,.47,.12,.60,blue);
-  rod([-.90,1.30,-.25],[-1.04,1.80,-.25],.044,ink,carRoot);
+  const carRoot=createSurveyRover();
+  scene.add(carRoot);
   flush();
 
 
@@ -672,46 +673,46 @@ export function createWorld(canvas) {
   const centre=right.clone().multiplyScalar((leftEdge+rightEdge)/2)
     .addScaledVector(cameraUp,(lowEdge+highEdge)/2);
   const target=new THREE.Vector3(), desired=new THREE.Vector3();
-  let cameraWidth=0,lastTime=null,lastWidth=0,lastHeight=0;
+  const eye=new THREE.Vector3(), desiredEye=new THREE.Vector3();
+  let lastTime=null,lastWidth=0,lastHeight=0,lastOverview=null;
   function render(car=SPAWN,time=0,options={}) {
     const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
     const resized=w!==lastWidth||h!==lastHeight;
     if(resized) {renderer.setSize(w,h,false);lastWidth=w;lastHeight=h;}
     const aspect=w/h;
     const step=lastTime===null?0:Math.min(.10,Math.max(0,time-lastTime));
-    carRoot.position.set(car.x,.233,car.z);
+    const onTimber=THREE.MathUtils.smoothstep(car.x,9.9,10.4)*(1-THREE.MathUtils.smoothstep(car.x,17.75,18.22));
+    carRoot.position.set(car.x,.163+.035*onTimber,car.z);
     carRoot.rotation.y=-car.heading;
-    const overview=options.overview ?? car.overview ?? true;
-    let wantedWidth;
+    const overview=options.overview ?? car.overview ?? false;
+    scene.fog.density=overview ? .0038 : .011;
+    let camera;
     if(overview){
-      desired.copy(centre);
-      wantedWidth=Math.max((rightEdge-leftEdge)*1.045,(highEdge-lowEdge)*aspect*1.055);
+      camera=mapCamera;
+      const width=Math.max((rightEdge-leftEdge)*1.045,(highEdge-lowEdge)*aspect*1.055);
+      camera.left=-width/2;camera.right=width/2;
+      camera.top=width/(2*aspect);camera.bottom=-camera.top;
+      camera.position.copy(centre).addScaledVector(eyeDirection,62);
+      camera.lookAt(centre);
     }else{
-      const nearest=Math.min(...[LAB,DOCK,INVEST].map(stop=>Math.hypot(stop.x-car.x,stop.z-car.z)));
-      const nearBay=THREE.MathUtils.clamp((4.5-nearest)/3,0,1);
-      const stationary=THREE.MathUtils.clamp(1-Math.abs(car.speed||0)/2.4,0,1);
-      const atStop=nearBay*stationary;
-      // Parking opens the framing toward each façade while keeping the car in view.
-      desired.set(car.x+Math.cos(car.heading)*(1.8-atStop),1.5+atStop,
-        car.z-1.35-1.35*atStop+Math.sin(car.heading)*1.15);
-      // Make room in the foreground for the meadow, harbour and mobile pedals.
-      const labView=THREE.MathUtils.smoothstep(8-Math.hypot(car.x-LAB.x,car.z-LAB.z),0,4);
-      const pierView=THREE.MathUtils.smoothstep(11-Math.hypot(car.x-DOCK.x,car.z-DOCK.z),0,6);
-      desired.z+=1.8*labView+3.9*pierView;
-      desired.x+=1.0*pierView;
-      desired.y-=.27*labView+.74*pierView;
-      // A wide window should reveal more coast without cropping the car or roofs.
-      const driveWidth=THREE.MathUtils.clamp(aspect*12.8,14.3,30.5);
-      wantedWidth=Math.max(driveWidth,aspect*11.6)+1.6*atStop;
+      camera=driveCamera;
+      const narrow=1-THREE.MathUtils.smoothstep(aspect,.62,1.35);
+      const pierView=THREE.MathUtils.smoothstep(10-Math.hypot(car.x-DOCK.x,car.z-DOCK.z),0,6);
+      const lookAhead=2.05+.48*Math.min(1,Math.abs(car.speed||0)/4);
+      desired.set(car.x+lookAhead*Math.cos(car.heading)+.65*narrow+.63*pierView,
+        1.75+.05*narrow,car.z-.87+.28*narrow+Math.sin(car.heading)*.70+.73*pierView);
+      const distance=11.7+narrow*9.1+pierView*1.55;
+      desiredEye.set(desired.x-distance*.52,desired.y+distance*(.265+.09*narrow+.08*pierView),
+        desired.z+distance*.85);
+      const cut=lastTime===null||lastOverview!==overview||resized||options.reducedMotion;
+      const blend=cut?1:1-Math.exp(-step*5.6);
+      target.lerp(desired,blend);eye.lerp(desiredEye,blend);
+      camera.aspect=aspect;
+      camera.fov=48+9*narrow;
+      camera.position.copy(eye);camera.lookAt(target);
     }
-    const blend=lastTime===null||resized||options.reducedMotion?1:1-Math.exp(-step*4.8);
-    target.lerp(desired,blend);
-    cameraWidth=THREE.MathUtils.lerp(cameraWidth,wantedWidth,blend);
-    camera.left=-cameraWidth/2;camera.right=cameraWidth/2;
-    camera.top=cameraWidth/(2*aspect);camera.bottom=-camera.top;
-    camera.position.copy(target).addScaledVector(eyeDirection,62);
-    camera.lookAt(target);
     camera.updateProjectionMatrix();
+    updateEnvironment(time,options.reducedMotion);
     if(!options.reducedMotion){
       boats.forEach((boat,i)=>{
         boat.position.y=-.88+.037*Math.sin(time*1.2+i*2.3);
@@ -719,7 +720,7 @@ export function createWorld(canvas) {
       });
       observe.rotation.y=.09+.12*Math.sin(time*.22);
     }
-    lastTime=time;
+    lastTime=time;lastOverview=overview;
     renderer.render(scene,camera);
   }
   function dispose() {
