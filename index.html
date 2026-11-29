@@ -3,189 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Lifeng Wang's personal site with radar research, interactive signal demonstrations, travel photos and value investing.">
-  <title>Lifeng Wang | Research, travel and projects</title>
-  <link rel="icon" href="assets/favicon.png" type="image/png">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js" defer></script>
+  <meta name="description" content="Explore Lifeng Wang’s research, travel photographs and personal holdings by driving between three stops on a coastal map.">
+  <title>Lifeng Wang | Coastal drive</title>
+  <link rel="icon" href="assets/initial.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css?v=coast-6">
+  <link rel="stylesheet" href="css/stops.css">
+  <noscript><style>.scene{background:#f5f9f8 url("assets/harbour-overview.webp?v=coast-5") center/contain no-repeat} .commands,.meter,.manual,.itinerary,.mast button,.console,#world{display:none}</style></noscript>
+  <script type="module" src="js/stops.js"></script>
+  <script type="module" src="js/game.js?v=coast-6"></script>
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
-
-  <header class="shell site-header" id="top">
-    <a class="brand" href="#top" aria-label="Lifeng Wang, top"><span aria-hidden="true">LW<span>.</span></span></a>
-    <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Menu</button>
-    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-      <a href="#research">Research</a>
-      <a href="#travel">Travel</a>
-      <a href="#investing">Investing</a>
-      <a href="#about">About</a>
-    </nav>
-    <a class="header-link" href="https://github.com/LIfengWang666">GitHub <span aria-hidden="true">↗</span></a>
-  </header>
-
-  <main class="shell" id="main" tabindex="-1">
-    <section class="hero" aria-labelledby="name">
-      <div class="hero-copy">
-        <p class="eyebrow"><span aria-hidden="true">✳</span> DATA SCIENCE AT XJTLU</p>
-        <h1 id="name">Hi, I’m <span>Lifeng Wang.</span></h1>
-        <p>I work on radar and the maths behind it. Away from the lab, I take photos when I travel and build tools around my interest in value investing.</p>
-        <div class="hero-actions">
-          <a class="pill pill-dark" href="#research">Explore the lab <span aria-hidden="true">↓</span></a>
-          <a class="pill" href="#travel">See the postcards <span aria-hidden="true">↗</span></a>
+<body data-mode="overview">
+  <a class="skip" href="#main">Skip to the drive</a>
+  <div id="portfolio">
+    <header class="mast">
+      <a class="identity" href="./" aria-label="LifengWang, return to the laboratory">LifengWang</a>
+      <nav aria-label="Portfolio"><button type="button" data-open-stop="about">About</button><a href="https://github.com/LIfengWang666">GitHub</a></nav>
+    </header>
+    <main id="main">
+      <header class="map-heading">
+        <div><p class="place">Coastal drive</p><h1>Lifeng Wang</h1><p class="lede">Drive from my radar lab to the travel pier, then cross the bridge to my trading studio.</p></div>
+        <nav class="itinerary" aria-label="Open a stop directly">
+          <button type="button" data-open-stop="lab"><i class="station lab" aria-hidden="true"></i>Radar lab</button>
+          <span class="track" aria-hidden="true"></span>
+          <button type="button" data-open-stop="pier"><i class="station pier" aria-hidden="true"></i>Travel pier</button>
+          <span class="track" aria-hidden="true"></span>
+          <button type="button" data-open-stop="investing"><i class="station investing" aria-hidden="true"></i>Trading studio</button>
+        </nav>
+      </header>
+      <section class="game" aria-label="Driveable coastal map">
+        <div class="scene">
+          <canvas id="world" tabindex="0" aria-label="3D road joining the radar laboratory, travel pier and trading studio. Drive with WASD or the arrow keys. Press Space to brake and E to explore a stop."></canvas>
+          <div class="meter" aria-label="Vehicle speed"><span data-game="speed">0</span><small>km/h</small></div>
         </div>
-      </div>
-      <div class="radar-doodle" aria-hidden="true">
-        <div class="radar-orbit orbit-one"></div>
-        <div class="radar-orbit orbit-two"></div>
-        <div class="radar-orbit orbit-three"></div>
-        <span class="radar-star star-one">✦</span>
-        <span class="orbit-ball"></span>
-        <span class="radar-star star-three">✦</span>
-        <div class="radar-face"><i></i><i></i><b></b></div>
-        <div class="radar-foot"></div>
-      </div>
-    </section>
-
-    <section class="shelf" id="research" aria-labelledby="research-title" tabindex="-1">
-      <div class="section-title">
-        <span class="section-symbol research-symbol" aria-hidden="true">✳</span>
-        <h2 id="research-title">Things I’m researching</h2>
-      </div>
-
-      <div class="research-grid">
-        <article class="card whiteboard-card">
-          <img class="card-image" src="assets/research-whiteboard.webp" width="960" height="1280" alt="My research whiteboard with array-processing equations and a sketch of a spatial spectrum" decoding="async">
-          <div class="card-copy">
-            <p class="eyebrow">LAB NOTES</p>
-            <h3>At the whiteboard</h3>
-            <p>I sketch antenna models and spectra before I turn them into code. My undergraduate projects have used FMCW radar for ranging and for non-contact respiration and heartbeat sensing.</p>
-          </div>
-        </article>
-
-        <article class="card paper-card">
-          <a class="figure-link" href="assets/doa-sigmoid-label.png">
-            <img class="card-image" src="assets/doa-sigmoid-label.png" width="3600" height="1440" alt="Two Sigmoid steps and the corresponding derivative peaks at the source angles" decoding="async">
-            <span class="figure-tag">View figure <span aria-hidden="true">↗</span></span>
-          </a>
-          <div class="card-copy">
-            <p class="eyebrow">SUBMITTED TO ICASSP 2027</p>
-            <h3>Where did that signal come from?</h3>
-            <p>My CNN–Transformer project uses sigmoid labels and derivative peaks to estimate directions between grid points.</p>
-            <div class="text-links">
-              <a href="https://github.com/LIfengWang666/sigmoid-doa">Research code and figures <span aria-hidden="true">↗</span></a>
-              <a href="https://2027.ieeeicassp.org/">Conference site <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="card demo-card">
-          <div class="card-copy demo-copy">
-            <p class="eyebrow">INTERACTIVE DEMO</p>
-            <h3>Steer an antenna array</h3>
-            <p>Move the slider to change where the signal comes from. The peak shows where the eight-element array responds most strongly.</p>
-            <p class="demo-note">One simulated source. Half-wavelength sensor spacing.</p>
-          </div>
-          <figure class="signal-card" aria-label="Antenna array simulation">
-            <canvas id="response-plot" width="640" height="244" role="img" aria-label="Simulated eight-element antenna array response" hidden></canvas>
-            <p class="plot-note" id="plot-note">The response peaks when the steering angle matches the direction of the source.</p>
-            <div class="signal-control" id="signal-control" hidden>
-              <label for="source-angle">Source angle</label>
-              <input id="source-angle" type="range" min="-60" max="60" step="1" value="24">
-              <output id="angle-value" for="source-angle">+24°</output>
-            </div>
-          </figure>
-        </article>
-      </div>
-    </section>
-
-    <section class="shelf" id="travel" aria-labelledby="travel-title" tabindex="-1">
-      <div class="section-title">
-        <span class="section-symbol travel-symbol" aria-hidden="true">✈</span>
-        <h2 id="travel-title">Postcards I brought home</h2>
-      </div>
-      <div class="postcards" id="postcards">
-        <a class="postcard" href="assets/japan-tokyo.webp" data-title="Japan · Tokyo Tower">
-          <img src="assets/japan-tokyo.webp" width="960" height="1280" alt="The illuminated Tokyo Tower between dark buildings at night" loading="lazy" decoding="async">
-          <span class="postcard-copy"><span><strong>Japan</strong><small>Tokyo Tower at night</small></span><span class="card-arrow" aria-hidden="true">↗</span></span>
-        </a>
-        <a class="postcard" href="assets/vietnam-bay.webp" data-title="Vietnam · Boats and limestone cliffs">
-          <img src="assets/vietnam-bay.webp" width="1280" height="960" alt="Tour boats on green water below limestone cliffs in Vietnam" loading="lazy" decoding="async">
-          <span class="postcard-copy"><span><strong>Vietnam</strong><small>Boats and limestone cliffs</small></span><span class="card-arrow" aria-hidden="true">↗</span></span>
-        </a>
-        <a class="postcard" href="assets/hong-kong-harbour.webp" data-title="Hong Kong · A view from the water">
-          <img src="assets/hong-kong-harbour.webp" width="960" height="1280" alt="Hong Kong harbour skyline viewed from a boat on a clear day" loading="lazy" decoding="async">
-          <span class="postcard-copy"><span><strong>Hong Kong</strong><small>A view from the water</small></span><span class="card-arrow" aria-hidden="true">↗</span></span>
-        </a>
-      </div>
-
-      <dialog class="photo-dialog" id="photo-dialog" aria-labelledby="photo-title">
-        <div class="photo-dialog-top">
-          <h3 id="photo-title">Travel photo</h3>
-          <form method="dialog"><button class="pill" type="submit" autofocus>Close <span aria-hidden="true">×</span></button></form>
+        <div class="touch" aria-label="Touch driving controls">
+          <div><button type="button" data-drive="left" aria-label="Steer left">◀</button><button type="button" data-drive="right" aria-label="Steer right">▶</button></div>
+          <div><button type="button" data-drive="reverse" aria-label="Reverse">▼</button><button type="button" data-drive="forward" aria-label="Accelerate">▲</button><button type="button" data-drive="brake" aria-label="Brake">Brake</button></div>
         </div>
-        <div id="photo-preview"></div>
-        <div class="photo-dialog-actions">
-          <button class="pill" id="previous-photo" type="button">← Previous</button>
-          <button class="pill" id="next-photo" type="button">Next →</button>
+        <progress class="route-progress" data-game="progress" max="100" value="0" aria-label="Position along the three-stop route"></progress>
+        <div class="console">
+          <div class="trip"><strong data-game="location">Radar lab</strong><p data-game="status" role="status">Your car is parked outside the lab.</p></div>
+          <div class="commands"><button class="go" type="button" data-action="drive">Start driving</button><button class="visit" type="button" data-action="interact" hidden>Explore stop</button><button class="reset" type="button" data-action="reset" hidden>Return to lab</button></div>
+          <details class="manual"><summary>Controls</summary><div><dl>
+            <dt>Drive / reverse</dt><dd>W / S or ↑ / ↓</dd><dt>Steer</dt><dd>A / D or ← / →</dd>
+            <dt>Brake</dt><dd>Space</dd><dt>Open a stop</dt><dd>E or Enter when parked</dd><dt>Return to lab</dt><dd>R</dd><dt>View full map</dt><dd>Esc</dd>
+          </dl><p>On a touch screen, hold the on-screen buttons to drive.</p>
+            <button class="map-return" type="button" data-action="overview">View full map</button></div></details>
         </div>
-      </dialog>
-    </section>
-
-    <section class="shelf" id="investing" aria-labelledby="investing-title" tabindex="-1">
-      <div class="section-title">
-        <span class="section-symbol value-symbol" aria-hidden="true">✦</span>
-        <h2 id="investing-title">Away from the lab</h2>
-      </div>
-      <article class="card investing-card">
-        <div class="investing-illustration" aria-hidden="true">
-          <div class="illustration-window">
-            <span>● ● ●</span>
-            <div class="illustration-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-        </div>
-        <div class="card-copy">
-          <p class="eyebrow">VALUE INVESTING</p>
-          <h3>My own trading platform</h3>
-          <p>Value investing interests me because it starts with understanding a business. I also build my own trading platform, a personal software project alongside that interest.</p>
-        </div>
-      </article>
-      <article class="card holdings-card">
-        <div class="card-copy">
-          <h3>Personal holdings</h3>
-          <p>An allocation snapshot from my personal portfolio.</p>
-          <a class="pill" href="assets/personal-holdings-en.webp">View full-size poster <span aria-hidden="true">↗</span></a>
-        </div>
-        <figure class="holdings-figure">
-          <img src="assets/personal-holdings-en.webp" width="1122" height="1402"
-            alt="Personal holdings, not investment advice. Alphabet Class C 40%, NVIDIA 20%, TSMC 20%, SpaceX 10%, cash 10%."
-            loading="lazy" decoding="async">
-        </figure>
-      </article>
-    </section>
-
-    <section class="shelf" id="about" aria-labelledby="about-title" tabindex="-1">
-      <div class="section-title">
-        <span class="section-symbol about-symbol" aria-hidden="true">✺</span>
-        <h2 id="about-title">A little more about me</h2>
-      </div>
-      <div class="about-grid">
-        <article class="card card-copy">
-          <h3>Education</h3>
-          <p>I study Data Science and Big Data Technology, and Innovation and Entrepreneurship, at Xi’an Jiaotong-Liverpool University.</p>
-        </article>
-        <article class="card card-copy">
-          <h3>Experience</h3>
-          <p>I worked on network security operations at China Mobile and document-processing workflows at Shanghai Weiqu Network Technology.</p>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer class="shell site-footer">
-    <span>Lifeng Wang</span>
-    <a href="https://github.com/LIfengWang666/LIfengWang666.github.io">Website source <span aria-hidden="true">↗</span></a>
-    <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
-  </footer>
+      </section>
+      <noscript><section class="without-js"><h2>Visit the stops</h2><p>My undergraduate research explores radar ranging, non-contact vital signs and direction finding. At the pier are photographs from Japan, Vietnam and Hong Kong. The trading studio shows a snapshot of my holdings.</p><p><a href="assets/research-whiteboard.webp">Lab whiteboard</a> · <a href="assets/doa-sigmoid-label.png">Research figure</a> · <a href="assets/japan-tokyo.webp">Japan</a> · <a href="assets/vietnam-bay.webp">Vietnam</a> · <a href="assets/hong-kong-harbour.webp">Hong Kong</a> · <a href="assets/holdings-chart.svg">Personal holdings</a></p></section></noscript>
+    </main>
+  </div>
 </body>
 </html>
