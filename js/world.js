@@ -700,7 +700,9 @@ export function createWorld(canvas) {
       desired.z+=1.8*labView+3.9*pierView;
       desired.x+=1.0*pierView;
       desired.y-=.27*labView+.74*pierView;
-      wantedWidth=THREE.MathUtils.clamp(aspect*12.8,14.3,30.5)+1.6*atStop;
+      // A wide window should reveal more coast without cropping the car or roofs.
+      const driveWidth=THREE.MathUtils.clamp(aspect*12.8,14.3,30.5);
+      wantedWidth=Math.max(driveWidth,aspect*11.6)+1.6*atStop;
     }
     const blend=lastTime===null||resized||options.reducedMotion?1:1-Math.exp(-step*4.8);
     target.lerp(desired,blend);

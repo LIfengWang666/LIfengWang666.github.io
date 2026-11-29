@@ -277,7 +277,7 @@ async function initialise() {
   document.documentElement.dataset.worldReady = 'loading';
   setMode('overview');
   try {
-    const { createWorld, ROAD, ROAD_HALF_WIDTH, SPAWN, LAB, DOCK, INVEST } = await import('./world.js?v=coast-6');
+    const { createWorld, ROAD, ROAD_HALF_WIDTH, SPAWN, LAB, DOCK, INVEST } = await import('./world.js?v=widescreen-1');
     drive = createDrive(ROAD, ROAD_HALF_WIDTH, SPAWN, LAB, DOCK, INVEST);
     canvas.hidden = false;
     canvas.tabIndex = 0;
