@@ -42,6 +42,21 @@ function decalTexture(){
   return texture;
 }
 
+function underbodyShade() {
+  const sheet=document.createElement('canvas');sheet.width=128;sheet.height=64;
+  const ctx=sheet.getContext('2d');ctx.scale(2,1);
+  const shade=ctx.createRadialGradient(32,32,6,32,32,32);
+  shade.addColorStop(0,'rgba(22,35,38,0.34)');
+  shade.addColorStop(.60,'rgba(22,35,38,0.22)');
+  shade.addColorStop(1,'rgba(22,35,38,0)');
+  ctx.fillStyle=shade;ctx.fillRect(0,0,64,64);
+  const map=new THREE.CanvasTexture(sheet);map.colorSpace=THREE.SRGBColorSpace;
+  const material=new THREE.MeshBasicMaterial({map, transparent:true, depthWrite:false, toneMapped:false});
+  const shadePlane=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.58),material);
+  shadePlane.rotation.x=-Math.PI/2;shadePlane.position.y=.030;
+  return shadePlane;
+}
+
 export function createSurveyRover() {
   const group=new THREE.Group(),parts=[];
   const ink='#263941',rubber='#263238',gunmetal='#53676b',aluminium='#b7c4be';
@@ -53,7 +68,13 @@ export function createSurveyRover() {
     part(new THREE.BoxGeometry(w,h,d),color,[x,y,z],euler);
   }
   function wheelDisk(x,y,z,r,depth,color){
-    part(new THREE.CylinderGeometry(r,r,depth,20),color,[x,y,z],[Math.PI/2,0,0]);
+    part(new THREE.CylinderGeometry(r,r,depth,r>.1?40:12),color,[x,y,z],[Math.PI/2,0,0]);
+  }
+  function tyre(x,z) {
+    const section=[[.162,-.116],[.253,-.119],[.292,-.100],[.314,-.070],[.319,-.034],
+      [.319,.034],[.314,.070],[.292,.100],[.253,.119],[.162,.116]];
+    const profile=section.map(([r,axle])=>new THREE.Vector2(r,axle));
+    part(new THREE.LatheGeometry(profile,40),rubber,[x,.33,z],[Math.PI/2,0,0]);
   }
   function profile(points,depth,z,color,bevel=0){
     const shape=new THREE.Shape();
@@ -92,7 +113,7 @@ export function createSurveyRover() {
     box(.126,1.035,side*.735,.18,.14,.060,teal);
     box(.107,1.05,side*.77,.12,.075,.012,'#adc3bc');
     for(const x of [-.74,.72]){
-      wheelDisk(x,.33,side*.568,.315,.240,rubber);
+      tyre(x,side*.568);
       wheelDisk(x,.33,side*.687,.240,.028,'#39464a');
       wheelDisk(x,.33,side*.709,.166,.022,'#abb2a4');
       wheelDisk(x,.33,side*.728,.114,.029,teal);
@@ -101,7 +122,7 @@ export function createSurveyRover() {
         const a=i*Math.PI/3;
         wheelDisk(x+.134*Math.cos(a),.33+.134*Math.sin(a),side*.733,.015,.024,ink);
       }
-      part(new THREE.TorusGeometry(.33,.046,6,20,Math.PI),ink,[x,.33,side*.59]);
+      part(new THREE.TorusGeometry(.33,.046,8,32,Math.PI),ink,[x,.33,side*.59]);
     }
     // Tail lamps and round fog lamps are set into dark protective housings.
     box(-1.158,.708,side*.389,.061,.187,.14,ink);
@@ -128,6 +149,7 @@ export function createSurveyRover() {
   box(-.893,1.657,-.35,.026,.383,.026,gunmetal,[0,0,.26]);
   box(-.946,1.844,-.35,.04,.06,.04,ink);
   group.add(makeShell(parts));
+  group.add(underbodyShade());
   const decal=new THREE.MeshBasicMaterial({map:decalTexture(),transparent:true,depthWrite:false,toneMapped:false});
   for(const side of [-1,1]){
     const badge=new THREE.Mesh(new THREE.PlaneGeometry(.397,.281),decal);

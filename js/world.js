@@ -1,7 +1,9 @@
 import * as THREE from '../vendor/three.module.js';
-import { addCoastalVisitors } from './wildlife-models.js?v=coast-6';
-import { addCoastalEnvironment, surfaceGrain } from './coastal-environment.js';
-import { createSurveyRover } from './survey-rover.js';
+import { addCoastalVisitors } from './wildlife-models.js?v=coastal-detail-2';
+import { addCoastalEnvironment, surfaceGrain } from './coastal-environment.js?v=coastal-detail-2';
+import { createSurveyRover } from './survey-rover.js?v=coastal-detail-2';
+import { broadleafCrown, pineCanopy } from './coastal-trees.js';
+import { coastalGlazing } from './coastal-glazing.js';
 
 export const ROAD = [[-18, 1], [-5, 1], [2, 4], [7, 4], [12, -2], [18, -2], [23, -4.8], [27, -6], [34, -6]];
 export const ROAD_HALF_WIDTH = 2.5;
@@ -24,7 +26,7 @@ const sea = [[-23,-8],[-19,-12],[-8,-12.2],[4,-13.1],[11,-12.9],[17,-14.3],[23.5
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0xc6ded7, 1);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
@@ -36,9 +38,10 @@ export function createWorld(canvas) {
   sun.position.set(-13,29,16);
   sun.target.position.set(6,0,-2);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024,1024);
+  const shadowSize = Math.min(renderer.capabilities.maxTextureSize, 2048);
+  sun.shadow.mapSize.set(shadowSize,shadowSize);
   Object.assign(sun.shadow.camera, { left:-41, right:41, top:32, bottom:-32, near:1, far:94 });
-  sun.shadow.normalBias = .045;
+  sun.shadow.normalBias = .022;
   sun.shadow.bias = -.00025;
   scene.add(sun,sun.target);
 
@@ -46,11 +49,12 @@ export function createWorld(canvas) {
   const batches = new Map();
   const geo = {
     box: new THREE.BoxGeometry(1,1,1),
-    round: new THREE.CylinderGeometry(.5,.5,1,16),
+    round: new THREE.CylinderGeometry(.5,.5,1,32),
     hex: new THREE.CylinderGeometry(.5,.5,1,6),
     cone: new THREE.ConeGeometry(.5,1,8),
     rock: new THREE.IcosahedronGeometry(.5,0),
-    crown: new THREE.IcosahedronGeometry(.5,1)
+    leaves: broadleafCrown(),
+    pine: pineCanopy()
   };
   const stamp = new THREE.Object3D();
   const up = new THREE.Vector3(0,1,0);
@@ -76,7 +80,16 @@ export function createWorld(canvas) {
       return mesh;
     }
     const key = kind + color;
-    if (!batches.has(key)) batches.set(key,{ geometry:geo[kind], material:mat(color), matrices:[] });
+    if (!batches.has(key)) {
+      const material=mat(color);
+      if(geo[kind].attributes.color) {
+        const foliage=material.clone();
+        foliage.vertexColors=true;foliage.flatShading=false;
+        batches.set(key,{ geometry:geo[kind], material:foliage, matrices:[] });
+      } else {
+        batches.set(key,{ geometry:geo[kind], material, matrices:[] });
+      }
+    }
     batches.get(key).matrices.push(stamp.matrix.clone());
   }
   function box(x,y,z,w,h,d,color,rot=[0,0,0],group=null) {
@@ -115,6 +128,7 @@ export function createWorld(canvas) {
   }
   function objectTexture(texture,x,y,z,w,h,yaw=0,pitch=0) {
     texture.colorSpace=THREE.SRGBColorSpace;
+    texture.anisotropy=maxAnisotropy;
     const geometry=new THREE.PlaneGeometry(w,h);
     const material=new THREE.MeshBasicMaterial({ map:texture, transparent:true, side:THREE.DoubleSide, toneMapped:false, depthWrite:false });
     const mesh=new THREE.Mesh(geometry,material);
@@ -125,12 +139,12 @@ export function createWorld(canvas) {
   }
   function sign(text,x,y,z,w,h,background,foreground,yaw=0) {
     const c=document.createElement('canvas');
-    c.height=128; c.width=Math.max(200,Math.round(128*w/h));
+    c.height=192; c.width=Math.max(200,Math.round(c.height*w/h));
     const ctx=c.getContext('2d');
     if(background){ctx.fillStyle=background;ctx.fillRect(0,0,c.width,c.height);}
     ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font='bold 86px Arial, sans-serif';ctx.fillStyle=foreground;
-    ctx.fillText(text,c.width/2,66,c.width-28);
+    ctx.font='bold 129px Arial, sans-serif';ctx.fillStyle=foreground;
+    ctx.fillText(text,c.width/2,c.height*.515,c.width-40);
     return objectTexture(new THREE.CanvasTexture(c),x,y,z,w,h,yaw);
   }
 
@@ -204,14 +218,33 @@ export function createWorld(canvas) {
   for(const x of [-18.25,-8.37]) box(x,1.83,-1.69,.13,2.85,.13,blue);
   box(-13.3,3.18,-1.94,10.28,.19,1.37,blue);
   box(-13.3,3.27,-2.0,10.42,.08,1.45,'#f3f1df');
-  box(-12.45,3.06,-1.23,5.75,.65,.11,blue);
-  sign('RADAR LAB',-12.45,3.055,-1.162,5.52,.55,blue,'#ffffff');
-  for(const x of [-17.15,-15.65,-9.45]){
+  // A mounted enamel nameplate keeps the author's name in a capture of the scene itself.
+  box(-12.45,3.08,-1.23,6.58,.71,.14,'#183d46');
+  const fascia=document.createElement('canvas');
+  fascia.width=2048;fascia.height=212;
+  const enamel=fascia.getContext('2d');
+  const enamelColor=enamel.createLinearGradient(0,0,0,212);
+  enamelColor.addColorStop(0,'#214e52');enamelColor.addColorStop(1,'#16393e');
+  enamel.fillStyle=enamelColor;enamel.fillRect(0,0,2048,212);
+  enamel.strokeStyle='#c9a86d';enamel.lineWidth=3;enamel.strokeRect(12,12,2024,188);
+  for(const x of [31,2017])for(const y of [31,181]){
+    enamel.fillStyle='#c9b58c';enamel.beginPath();enamel.arc(x,y,5,0,TAU);enamel.fill();
+  }
+  enamel.textBaseline='middle';enamel.fillStyle='#fff2d6';
+  enamel.font='bold 166px Georgia, serif';enamel.fillText('Lifeng Wang',92,108,1200);
+  enamel.fillStyle='#c9a86d';enamel.fillRect(1260,45,3,122);
+  enamel.textAlign='center';enamel.fillStyle='#ffdf9e';
+  enamel.font='bold 91px Arial, sans-serif';enamel.fillText('RADAR LAB',1645,109,620);
+  objectTexture(new THREE.CanvasTexture(fascia),-12.45,3.08,-1.151,6.50,.674);
+  const labWindows=[-17.15,-15.65,-9.45];
+  for(const x of labWindows){
     box(x,1.89,-2.496,1.25,1.47,.10,ink);
     box(x,1.91,-2.426,1.13,1.33,.05,'#84b2b8');
     box(x,1.91,-2.385,.055,1.32,.04,ivory);
     box(x,1.67,-2.374,1.14,.05,.04,ivory);
+    box(x,1.19,-2.41,1.35,.06,.19,'#9b9e89');
   }
+  scene.add(coastalGlazing(labWindows.map(x=>[x,1.91,-2.395,1.13,1.33]),maxAnisotropy));
   box(-13.0,1.73,-2.42,3.48,1.96,.11,'#61757a');
   box(-13.0,1.73,-2.35,3.34,1.84,.09,'#eeeede');
   const ready=new Promise((resolve,reject)=>{
@@ -416,12 +449,15 @@ export function createWorld(canvas) {
   box(31.55,3.23,-11.12,8.86,.12,4.57,bronze);
   box(31.55,3.32,-11.12,8.47,.10,4.17,'#c0ceb6');
   // Street-facing windows alternate in tone so their panes remain legible in print.
+  const studioWindows=[];
   for(let i=0;i<10;i++){
     const x=27.91+i*.80;
     box(x,1.68,-9.037,.70,2.14,.042,i%3?'#638687':'#76a09a');
     box(x-.395,1.69,-8.985,.073,2.39,.074,'#c6af82');
     box(x,1.20,-8.99,.74,.055,.06,'#d2c5a0');
+    studioWindows.push([x,1.68,-9.011,.70,2.14]);
   }
+  scene.add(coastalGlazing(studioWindows,maxAnisotropy));
   for(const side of [-1,1])box(31.56+side*4.08,1.73,-9.02,.20,2.65,.27,stone);
   for(const z of [-9.67,-10.54,-11.41,-12.28]){
     box(35.73,1.68,z,.07,2.15,.76,'#649493');
@@ -470,15 +506,20 @@ export function createWorld(canvas) {
     tree(x,z,h,2);
   }
   function tree(x,z,h,style=0) {
-    const trunk='#897152';
-    post(x,.13+h*.22,z,.12*h/3,h*.45,trunk,'hex');
+    const trunk='#806b53', turn=x*.67+z*.32;
+    post(x,.10+h*.265,z,.044*h,h*.53,trunk,'hex');
     if (style===1){
-      item('cone','#4b806e',[x,h*.51,z],[h*.69,h*.76,h*.69]);
-      item('cone','#65947b',[x,h*.71,z],[h*.53,h*.66,h*.53]);
-      item('cone','#73a58b',[x,h*.88,z],[h*.33,h*.41,h*.33]);
+      item('pine','#4a8066',[x,h*.61+.08,z],[h*.71,h*.89,h*.69],[.025,turn,.018]);
     } else {
-      item('crown',style===2?'#719274':'#658b69',[x,h*.63,z],[h*.66,h*.77,h*.61],[.05,x*.2,.1]);
-      item('rock',style===2?'#92ad7d':'#80a175',[x-h*.12,h*.77,z+.04],[h*.51,h*.57,h*.5],[.13,z*.3,.08]);
+      const base=style===2?'#6d926d':'#638866', upper=style===2?'#88a773':'#74996a';
+      item('leaves',base,[x,h*.62,z],[h*.63,h*.67,h*.59],[.05,turn,.12]);
+      for(let lobe=0;lobe<5;lobe++) {
+        const a=turn+lobe*2.40, lift=lobe%2;
+        const dx=Math.cos(a)*h*.18,dz=Math.sin(a)*h*.16;
+        if(lobe<3)rod([x,.13+h*.27,z],[x+dx,h*.56,z+dz],h*.045,trunk);
+        item('leaves',lift?upper:base,[x+dx,h*(.65+lift*.12),z+dz],
+          [h*.42,h*(.44+.04*lift),h*.40],[.19,a,-.13]);
+      }
     }
   }
   [
@@ -490,77 +531,7 @@ export function createWorld(canvas) {
     [-5.5,5.0,.95,2],[.4,-2.30,1.72,0],[2.5,-2.9,1.21,2]
   ].forEach(([x,z,h,s])=>tree(x,z,h,s));
 
-  // The coastal visitors share the same faceted primitives as the landscape.
-  function pikachu(x,z) {
-    const scale=1.15;
-    const ground=y=>.08+(y-.08)*scale;
-    const yellow='#f3c533',black='#202b31',cheek='#d83d2e';
-    const oval=(color,dx,y,dz,w,h,d,tilt=0)=>
-      item('crown',color,[x+dx*scale,ground(y),z+dz*scale],[w*scale,h*scale,d*scale],[0,0,tilt]);
-    oval(yellow,0,.56,0,.65,.86,.56);
-    oval(yellow,0,1.03,0,.87,.69,.66);
-    for(const side of [-1,1]){
-      oval('#d89b30',side*.21,.19,.08,.33,.21,.41,side*.10);
-      oval(yellow,side*.29,.64,.16,.22,.46,.27,side*.32);
-      const tilt=side===-1?.58:-.40;
-      const dx=-Math.sin(tilt),dy=Math.cos(tilt);
-      const base=side*.25;
-      oval(yellow,base+dx*.29,1.24+dy*.29,-.05,.24,.72,.18,tilt);
-      item('cone',black,[x+(base+dx*.68)*scale,ground(1.24+dy*.68),z-.05*scale],
-        [.22*scale,.39*scale,.16*scale],[0,0,tilt]);
-      oval(black,side*.175,1.10,.295,.134,.15,.085);
-      oval(ivory,side*.175-.017,1.128,.331,.041,.046,.028);
-      oval(cheek,side*.328,.979,.232,.20,.165,.13);
-    }
-    oval(black,0,1.007,.329,.074,.054,.055);
-    // Cut the tail as one continuous lightning-bolt silhouette.
-    const outline=[[.19,.48],[.36,.44],[.49,.58],[.44,.66],[.69,.75],[.60,.89],
-      [.96,1.03],[1.04,1.37],[.64,1.22],[.64,1.11],[.38,1.02],[.49,.84],[.28,.75],[.36,.61]];
-    const tail=slab(outline.map(([px,py])=>[px*scale,-ground(py)]),.115*scale,0,yellow,'#bf8c2a');
-    tail.rotation.x=Math.PI/2;
-    tail.position.set(x,0,z-.24*scale);
-  }
-  pikachu(-7.8, 4.03);
-
-  function lapras(x,z) {
-    const scale=1.60,water=-.92,skin='#407ca5',belly='#f1dba4',shell='#74788c',eye='#202b37';
-    const oval=(color,dx,dy,dz,w,h,d,rx=0,ry=0,rz=0)=>
-      item('crown',color,[x+dx*scale,water+dy*scale,z+dz*scale],[w*scale,h*scale,d*scale],[rx,ry,rz]);
-    oval(skin,.08,.19,0,1.67,.64,.89);
-    oval(belly,-.11,.12,.29,.97,.28,.32);
-    oval(skin,.86,.15,.025,.74,.24,.32,0,-.17,.08);
-    for(const side of [-1,1]){
-      oval(skin,-.28,.115,side*.43,.60,.18,.49,0,side*.42);
-      oval(skin,.57,.09,side*.32,.43,.12,.33,0,-side*.31);
-    }
-    oval(skin,-.54,.76,0,.50,1.26,.52,0,0,.22);
-    oval(belly,-.665,.73,.137,.24,.97,.24,0,0,.23);
-    oval(skin,-.72,1.38,0,.70,.49,.53,0,0,-.06);
-    oval(belly,-.91,1.26,.018,.49,.21,.41);
-    oval(skin,-.94,1.32,.014,.50,.21,.43);
-    for(const side of [-1,1]){
-      oval(skin,-.49,1.61,side*.17,.23,.38,.21,side*.46,0,-.23);
-      oval('#86acbf',-.495,1.65,side*.235,.12,.20,.10,side*.44,0,-.23);
-      oval(eye,-.817,1.416,side*.246,.12,.12,.065);
-      oval(ivory,-.841,1.446,side*.268,.031,.033,.019);
-    }
-    item('cone',belly,[x-.92*scale,water+1.64*scale,z],[.14*scale,.25*scale,.14*scale],[0,0,.32]);
-    oval(shell,.23,.48,-.015,1.22,.60,.75,0,0,-.06);
-    for(const [dx,dz,height] of [[-.15,.17,.27],[.29,.20,.34],[.59,-.04,.27],[.10,-.21,.28]]){
-      item('cone','#a2a3ae',[x+dx*scale,water+(.72+height*.30)*scale,z+dz*scale],
-        [.25*scale,height*scale,.23*scale],[0,dx,-.09]);
-    }
-    // Broken ripples describe the waterline even at the narrow phone scale.
-    for(const [start,end,side] of [[.04,1.44,1],[2.15,2.80,1],[.20,1.18,-1]]){
-      for(let i=0;i<6;i++){
-        const a=start+(end-start)*i/6,b=start+(end-start)*(i+1)/6;
-        rod([x+2.12*Math.cos(a),water+.022,z+side*1.20*Math.sin(a)],
-          [x+2.12*Math.cos(b),water+.022,z+side*1.20*Math.sin(b)],.055,'#d2e6db');
-      }
-    }
-  }
-  lapras(20.2, 1.60);
-  addCoastalVisitors(item);
+  const updateVisitors=addCoastalVisitors(scene);
 
   // A deterministic scatter of short grasses and shoreline rocks.
   let seed=1913;
@@ -599,12 +570,6 @@ export function createWorld(canvas) {
     const c= i%2?'#929b8b':'#acae9b';
     item('rock',c,[(x+5)*1.046-5,-.56,z*1.05],[1.3,.83,1.12],[.1,i*.7,.05]);
     item('rock','#b3b5a0',[(x+5)*1.063-4.8,-.76,z*1.08],[.87,.54,.69],[.4,i,.22]);
-  }
-  for(let i=0;i<560;i++){
-    const x=-24+66*random(), z=-18+30*random();
-    if(!inside(x-.65,z,sea)||!inside(x+.75,z+.18,sea)||inside(x,z,expand(land,1.07))||inside(x,z,studioShelf)||(x>9&&x<18.6&&z<2.8&&z>-6.5))continue;
-    box(x,-.908,z,.20+random()*.92,.012,.045+random()*.06,i%3?'#a7d9d3':'#5eb6bc',[0,random()*.33,0]);
-    if(i%7===0)box(x+.35,-.902,z+.16,.42,.011,.04,'#d2e6db');
   }
   function fence(x,z,x2,z2,count) {
     for(let i=0;i<=count;i++){
@@ -674,11 +639,18 @@ export function createWorld(canvas) {
     .addScaledVector(cameraUp,(lowEdge+highEdge)/2);
   const target=new THREE.Vector3(), desired=new THREE.Vector3();
   const eye=new THREE.Vector3(), desiredEye=new THREE.Vector3();
-  let lastTime=null,lastWidth=0,lastHeight=0,lastOverview=null;
+  let lastTime=null,lastWidth=0,lastHeight=0,lastDeviceRatio=0,lastOverview=null;
   function render(car=SPAWN,time=0,options={}) {
     const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
-    const resized=w!==lastWidth||h!==lastHeight;
-    if(resized) {renderer.setSize(w,h,false);lastWidth=w;lastHeight=h;}
+    const deviceRatio=window.devicePixelRatio||1;
+    const resized=w!==lastWidth||h!==lastHeight||deviceRatio!==lastDeviceRatio;
+    if(resized) {
+      // Supersample fine antennas and distant railings while bounding the pixel cost on large displays.
+      const ratio=Math.min(Math.max(1.25,deviceRatio),2.25,Math.sqrt(5800000/(w*h)),
+        renderer.capabilities.maxTextureSize/Math.max(w,h));
+      renderer.setDrawingBufferSize(w,h,ratio);
+      lastWidth=w;lastHeight=h;lastDeviceRatio=deviceRatio;
+    }
     const aspect=w/h;
     const step=lastTime===null?0:Math.min(.10,Math.max(0,time-lastTime));
     const onTimber=THREE.MathUtils.smoothstep(car.x,9.9,10.4)*(1-THREE.MathUtils.smoothstep(car.x,17.75,18.22));
@@ -713,6 +685,7 @@ export function createWorld(canvas) {
     }
     camera.updateProjectionMatrix();
     updateEnvironment(time,options.reducedMotion);
+    updateVisitors(time,Boolean(options.reducedMotion));
     if(!options.reducedMotion){
       boats.forEach((boat,i)=>{
         boat.position.y=-.88+.037*Math.sin(time*1.2+i*2.3);
