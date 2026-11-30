@@ -1,11 +1,5 @@
-/* Lettering for the station signs travels with the site, including offline. */
-@font-face {
-  font-family: "Barlow Semi Condensed";
-  src: url("../assets/barlow-semi-condensed-600.woff2") format("woff2");
-  font-weight: 600; font-style: normal; font-display: swap;
-}
 #stop-dialog {
-  --ex-sign: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  --ex-display: "Bricolage Grotesque", "Instrument Sans", sans-serif;
   --ex-ink: #fff5de;
   --ex-copy: #dae8df;
   --ex-muted: #a9c7c0;
@@ -40,16 +34,16 @@
 .ex-heading .coast-mark { width: clamp(2.25rem, 3.2vw, 3.15rem); }
 .ex-mast {
   display: block; color: var(--ex-accent); font-size: clamp(.8rem,.62rem + .38vw,1.13rem); line-height: 1.3;
-  letter-spacing: .13em; font-weight: 650; text-transform: uppercase;
+  font-weight: 575; letter-spacing: .012em;
 }
-.ex-heading h2 { font: 600 clamp(1.65rem, .98rem + 1.45vw, 3.2rem)/1.03 var(--ex-sign); letter-spacing: -.012em; }
+.ex-heading h2 { font: 685 clamp(1.65rem, .98rem + 1.45vw, 3.2rem)/1.04 var(--ex-display); letter-spacing: -.035em; }
 .ex-route { display: flex; align-items: stretch; gap: .25rem; }
 #stop-dialog .ex-route button {
   display: flex; gap: .45em; align-items: center; justify-content: center;
   padding: .32em .62em .4em; min-height: 2.875rem;
-  border: 1px solid transparent; border-radius: .3rem;
+  border: 1px solid transparent; border-radius: .65em;
   background: none; color: #f1f4e7; white-space: nowrap;
-  font: 600 clamp(1.28rem, .73rem + 1.02vw, 2.2rem)/1.12 var(--ex-sign);
+  font: 610 clamp(1.28rem, .73rem + 1.02vw, 2.2rem)/1.12 var(--ex-display); letter-spacing: -.025em;
 }
 #stop-dialog .ex-route .station { width: .48em; height: .48em; flex: none; background: transparent; }
 #stop-dialog .ex-route button[aria-current] {
@@ -66,8 +60,8 @@
 #stop-dialog :is(.ex-close,.ex-next,.ex-square):hover { background: #305256; }
 #stop-dialog .ex-close {
   justify-self: end; min-height: 2.875rem; padding: .34em .72em .4em;
-  color: #ffdb9e; border-color: #b39d71; border-radius: .3rem; background: transparent;
-  font: 600 clamp(1.28rem, .73rem + 1.02vw, 2.2rem)/1.12 var(--ex-sign); white-space: nowrap;
+  color: #ffdb9e; border-color: #b39d71; border-radius: .65em; background: transparent;
+  font: 610 clamp(1.28rem, .73rem + 1.02vw, 2.2rem)/1.12 var(--ex-display); letter-spacing: -.025em; white-space: nowrap;
 }
 #stop-dialog .ex-close:hover { background: #354c46; }
 .ex-close span { font: 400 1em/1 "Instrument Sans", sans-serif; }
@@ -78,11 +72,11 @@
 #stop-dialog .ex-tabs button {
   position: relative; padding: .38em .04em .47em; min-height: 2.875rem;
   border: 0; background: none; color: #c6ded5;
-  font: 600 clamp(1.25rem, .8rem + .85vw, 2rem)/1.12 var(--ex-sign);
+  font: 600 clamp(1.25rem, .8rem + .85vw, 2rem)/1.12 var(--ex-display); letter-spacing: -.022em;
 }
 #stop-dialog .ex-tabs button:is(:hover,[aria-pressed="true"]) { color: var(--ex-ink); }
 .ex-tabs button[aria-pressed="true"]::after {
-  content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--ex-accent);
+  content: ""; position: absolute; inset: auto 0 0; height: 3px; border-radius: 3px; background: var(--ex-accent);
 }
 #stop-dialog .ex-tabs button:focus-visible { outline-offset: -3px; }
 .ex-body {
@@ -103,9 +97,9 @@
   grid-area: story; min-width: 0; padding: clamp(.6rem, 2.3vh, 2.25rem) clamp(.35rem, 1.45vw, 2.25rem) .5rem 0;
 }
 .ex-story h3, .ex-gallery h3, .ex-book h3, .ex-bio h3 {
-  max-width: 18ch; font-family: var(--ex-sign, "Barlow Semi Condensed", "Instrument Sans", sans-serif);
-  font-weight: 700; font-size: clamp(2.55rem, min(5vw, 8.7dvh), 7.25rem);
-  line-height: .98; letter-spacing: -.025em; text-wrap: balance;
+  max-width: 19ch; font-family: var(--ex-display); font-weight: 665;
+  font-size: clamp(2.55rem, min(5vw, 8.7dvh), 7.25rem);
+  line-height: 1; letter-spacing: -.045em; text-wrap: balance;
 }
 .ex-story > p:not(.ex-meta), .ex-platform p, .ex-bio p {
   color: var(--ex-copy); font-size: clamp(1.09rem, 1.34vw, 2.05rem); line-height: 1.48; max-width: 49ch;
@@ -138,7 +132,7 @@
   position: absolute; bottom: clamp(.6rem, 1.3vw, 1.8rem); right: clamp(.6rem, 1.3vw, 1.8rem);
   display: flex; align-items: center; gap: .65em; padding: .55em .9em; border-radius: .42rem;
   border: 1px solid rgb(246 224 185 / 60%); background: #143337f5; color: #fff4d9;
-  font-family: var(--ex-sign, "Barlow Semi Condensed", sans-serif); font-size: clamp(1.13rem, 1.5vw, 2.05rem); line-height: 1.1; font-weight: 650;
+  font: 610 clamp(1.13rem, 1.5vw, 2.05rem)/1.12 var(--ex-display); letter-spacing: -.018em;
 }
 .ex-image-action::before {
   content: ""; width: .88rem; aspect-ratio: 1;
@@ -161,7 +155,7 @@
 .ex-lab-shelf img { width: 100%; aspect-ratio: 2.42; height: auto; object-fit: contain; background: white; }
 .ex-lab-shelf span {
   display: flex; align-items: center; justify-content: space-between; gap: .3em; padding: .58em .65em;
-  color: var(--ex-ink); font: 600 clamp(1rem, 1.35vw, 1.95rem)/1.12 var(--ex-sign, "Barlow Semi Condensed", sans-serif);
+  color: var(--ex-ink); font: 610 clamp(1rem, 1.35vw, 1.95rem)/1.16 var(--ex-display); letter-spacing: -.018em;
 }
 .ex-lab-shelf span::after { content: "→"; color: var(--ex-accent); }
 .ex-specs { display: flex; gap: clamp(1rem, 2.4vw, 3.5rem); }
@@ -170,7 +164,7 @@
 }
 .ex-specs dt, .ex-slider label { font-size: clamp(1rem, 1.15vw, 1.65rem); color: var(--ex-copy); }
 .ex-specs dd, .ex-slider output {
-  color: var(--ex-accent); font: 600 clamp(1.45rem, 2.4vw, 3.8rem)/1.18 var(--ex-sign, "Barlow Semi Condensed", sans-serif);
+  color: var(--ex-accent); font: 625 clamp(1.45rem, 2.4vw, 3.8rem)/1.18 var(--ex-display);
 }
 .ex-slider { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .35rem 1rem; }
 .ex-slider output { grid-column: 2; grid-row: 1; font-variant-numeric: tabular-nums; }
@@ -190,7 +184,7 @@
 }
 .ex-postcard > span { position: absolute; z-index: 1; inset: auto 0 0; display: grid; gap: .18rem; padding: clamp(.9rem, 1.65vw, 2.5rem); }
 .ex-postcard strong, .ex-photo-full figcaption strong {
-  font: 700 clamp(2.2rem, 3.35vw, 5.25rem)/1 var(--ex-sign, "Barlow Semi Condensed", sans-serif); letter-spacing: -.02em;
+  font: 675 clamp(2.2rem, 3.35vw, 5.25rem)/1 var(--ex-display); letter-spacing: -.04em;
 }
 .ex-postcard small { color: #fff4dc; font-size: clamp(1.04rem, 1.22vw, 1.75rem); }
 #stop-dialog .ex-postcard:hover { border-color: var(--ex-accent); }
@@ -213,7 +207,7 @@
 .ex-book tbody th { color: var(--ex-copy); }
 #stop-dialog .ex-fine { margin-top: .55em; font-size: clamp(.98rem, 1.12vw, 1.5rem); }
 .ex-platform { margin-top: clamp(1.05rem, 2.7dvh, 2.65rem); }
-.ex-platform h4 { font: 650 clamp(1.5rem, 2.35vw, 3.55rem)/1.1 var(--ex-sign, "Barlow Semi Condensed", sans-serif); }
+.ex-platform h4 { font: 650 clamp(1.5rem, 2.35vw, 3.55rem)/1.1 var(--ex-display); letter-spacing: -.03em; }
 #stop-dialog .ex-platform p { margin-top: .45em; }
 .ex-allocation-preview {
   container-type: size; background-color: #dce9dd;
@@ -228,7 +222,7 @@
 .ex-reader-nav, .ex-photo-full figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .85rem; }
 .ex-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .8rem; }
 #stop-dialog .ex-reader :is(button,a) {
-  font-family: var(--ex-sign, "Barlow Semi Condensed", sans-serif); font-size: clamp(1.08rem, 1.38vw, 1.9rem); font-weight: 600;
+  font-family: var(--ex-display); font-size: clamp(1.08rem, 1.38vw, 1.9rem); font-weight: 610; letter-spacing: -.018em;
 }
 #stop-dialog .ex-square { width: 2.75rem; min-height: 2.75rem; padding: 0; font-size: 1.7rem; }
 .ex-photo-full { display: flex; flex: 1 1 0; flex-direction: column; gap: .6rem; min-height: 0; }
@@ -263,7 +257,7 @@
   .ex-postcard > span { position: static; }
 }
 
-@media (max-width: 55rem) {
+@media (max-width: 62rem) {
   #stop-dialog { --ex-gutter: clamp(.9rem, 3.4vw, 1.65rem); }
   .ex-head { grid-template-columns: minmax(0,1fr) auto; gap: .55rem 1rem; }
   .ex-route { grid-column: 1 / -1; grid-row: 2; gap: .3rem; }
@@ -271,7 +265,7 @@
   .ex-head .ex-close { grid-column: 2; grid-row: 1; }
   .ex-exhibit, .ex-accounts { gap: 1.5rem; }
 }
-@media (max-width: 47rem) and (orientation: portrait) {
+@media (max-width: 47rem) and (orientation: portrait), (max-width: 38rem) and (min-height: 32rem) {
   #stop-dialog {
     width: 100%; height: 100dvh; border: 0; border-radius: 0;
     padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
@@ -303,7 +297,9 @@
 }
 @media (max-height: 35rem) and (orientation: landscape) {
   #stop-dialog { --ex-gutter: clamp(1rem, 2.1vw, 2.3rem); width: 98%; height: 98dvh; border-radius: .5rem; }
-  .ex-head { grid-template-columns: auto 1fr auto; padding-block: .28rem; }
+  .ex-head { grid-template-columns: minmax(0,1fr) auto auto; gap: .65rem; padding: .28rem var(--ex-gutter); }
+  .ex-heading .coast-mark { display: none; }
+  .ex-heading h2 { font-size: clamp(1.4rem, 2.7vw, 2rem); }
   .ex-route { grid-row: 1; grid-column: 2; justify-content: center; }
   #stop-dialog .ex-route button { flex: none; padding-inline: .48rem; font-size: clamp(1.125rem,2.4vw,1.48rem); }
   .ex-head .ex-close { grid-column: 3; }
@@ -317,22 +313,27 @@
   .ex-gallery { grid-template: auto / minmax(0,.34fr) minmax(0,1fr); align-items: start; }
   .ex-postcards { width: 100%; }
 }
-@media (max-width: 36rem) and (orientation: landscape) {
+@media (max-width: 46rem) and (orientation: landscape) {
   .ex-head { grid-template-columns: minmax(0,1fr) auto; }
   .ex-head .ex-close { grid-column: 2; }
   .ex-route { grid-row: 2; grid-column: 1 / -1; }
 }
-@media (max-width: 22rem) and (orientation: portrait) {
+@media (max-width: 32rem) {
+  .ex-route { gap: .2rem; }
+  .ex-route .station { display: none; }
+  #stop-dialog .ex-route button { padding-inline: .16rem; }
+  .ex-tabs { gap: .3rem; }
+}
+@media (max-width: 24rem) {
+  #stop-dialog { --ex-gutter: .5rem; }
   .ex-heading { gap: .4rem; }
   .ex-heading .coast-mark { width: 1.8rem; }
   .ex-heading h2 { font-size: 1.4rem; }
   .ex-head { gap: .35rem; }
   #stop-dialog .ex-close { font-size: 1.125rem; padding-inline: .48rem; gap: .3rem; }
-  #stop-dialog .ex-route button { padding-inline: .2rem; gap: .24rem; font-size: 1.125rem; }
-  .ex-route .station { display: none; }
-  .ex-route { gap: 0; }
-  .ex-tabs { gap: .5rem; }
-  #stop-dialog .ex-tabs button { font-size: 1.125rem; }
+  #stop-dialog .ex-route button { padding-inline: .06rem; font-size: 1.125rem; }
+  .ex-tabs { gap: .18rem; }
+  #stop-dialog .ex-tabs button { padding-inline: 0; font-size: 1.125rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   #stop-dialog[open] { animation: exhibit-open 180ms ease-out; }
