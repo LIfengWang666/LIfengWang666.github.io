@@ -1,8 +1,10 @@
 import * as THREE from '../vendor/three.module.js';
-import { addCoastalVisitors } from './wildlife-models.js?v=coastal-detail-2';
+import { addCoastalVisitors } from './wildlife-models.js?v=field-stations-4';
 import { addCoastalEnvironment, surfaceGrain } from './coastal-environment.js?v=coastal-detail-2';
-import { createSurveyRover } from './survey-rover.js?v=coastal-detail-2';
+import { createSurveyRover } from './survey-rover.js?v=field-stations-4';
 import { broadleafCrown, pineCanopy } from './coastal-trees.js';
+import { addRadarLaboratory } from './radar-laboratory.js';
+import { addStationDetails } from './station-details.js?v=field-stations-4';
 import { coastalGlazing } from './coastal-glazing.js';
 
 export const ROAD = [[-18, 1], [-5, 1], [2, 4], [7, 4], [12, -2], [18, -2], [23, -4.8], [27, -6], [34, -6]];
@@ -18,7 +20,6 @@ const blue = '#265996';
 const ivory = '#fff5d6';
 const orange = '#ec6531';
 const metal = '#80949b';
-const boardUrl = new URL('../assets/research-whiteboard.webp', import.meta.url);
 const land = [[-21,-7.6],[-18,-10],[-9,-9.9],[-5.7,-8.7],[-1.5,-9.2],[4.8,-9.8],[8.5,-8.3],[10.1,-6.1],[10.4,-2.4],[10.1,0.8],[11.6,3.8],[10.4,6.4],[7,8.1],[3,7.6],[-.9,8.5],[-5.8,7],[-9.7,7.6],[-13.6,6.4],[-17.7,6.1],[-20.5,4.0],[-21.6,-1.2]];
 const studioIsland = [[23.4,-10.5],[25.3,-13.7],[29.2,-15.4],[33.3,-15.2],[36.8,-13.7],[38,-10.4],[37.4,-5.1],[36.9,-2.7],[34.2,-.7],[30.1,.3],[26.1,-.8],[23.9,-2.6],[23,-4.9],[22.8,-7.8]];
 const sea = [[-23,-8],[-19,-12],[-8,-12.2],[4,-13.1],[11,-12.9],[17,-14.3],[23.5,-16.4],[30,-18],[36.2,-17.6],[40.3,-14.4],[41.6,-9.8],[41.4,-4.2],[39.2,.9],[34.4,3.2],[27.1,4.4],[21,6.4],[16.4,9.1],[8.2,11.3],[1.4,11.2],[-6.7,10.5],[-16,9.7],[-22,6.7],[-24.2,1]];
@@ -206,65 +207,7 @@ export function createWorld(canvas) {
   }
   bay(LAB.x,LAB.z);bay(DOCK.x,DOCK.z);bay(INVEST.x,INVEST.z);
 
-  // The low roof acts as a cutaway; the field whiteboard faces the road.
-  box(-13.3,.20,-4.65,10.9,.27,6.0,'#e8d9b8');
-  box(-13.3,1.56,-4.8,10.0,2.67,4.55,'#e9e2c9');
-  box(-13.3,3.12,-4.8,10.4,.37,4.92,blue);
-  box(-13.3,3.35,-4.7,10.53,.17,4.92,'#eeeddc');
-  box(-13.3,3.48,-6.89,10.3,.17,.18,metal);
-  box(-13.3,3.48,-4.7,.18,.15,4.55,metal);
-  box(-13.3,.41,-1.68,10.6,.20,1.40,'#eee2c7');
-  box(-13.3,.24,-.99,10.72,.13,.27,'#cfbe9e');
-  for(const x of [-18.25,-8.37]) box(x,1.83,-1.69,.13,2.85,.13,blue);
-  box(-13.3,3.18,-1.94,10.28,.19,1.37,blue);
-  box(-13.3,3.27,-2.0,10.42,.08,1.45,'#f3f1df');
-  // Road-facing enamel station sign.
-  box(-12.45,3.08,-1.23,6.58,.71,.14,'#183d46');
-  const fascia=document.createElement('canvas');
-  fascia.width=2048;fascia.height=212;
-  const enamel=fascia.getContext('2d');
-  const enamelColor=enamel.createLinearGradient(0,0,0,212);
-  enamelColor.addColorStop(0,'#214e52');enamelColor.addColorStop(1,'#16393e');
-  enamel.fillStyle=enamelColor;enamel.fillRect(0,0,2048,212);
-  enamel.strokeStyle='#c9a86d';enamel.lineWidth=3;enamel.strokeRect(12,12,2024,188);
-  for(const x of [31,2017])for(const y of [31,181]){
-    enamel.fillStyle='#c9b58c';enamel.beginPath();enamel.arc(x,y,5,0,TAU);enamel.fill();
-  }
-  enamel.textBaseline='middle';enamel.textAlign='center';enamel.fillStyle='#fff2d6';
-  enamel.font='bold 146px Arial, sans-serif';enamel.fillText('RADAR LAB',1024,109);
-  enamel.fillStyle='#c9a86d';
-  enamel.fillRect(115,105,288,3);enamel.fillRect(1645,105,288,3);
-  objectTexture(new THREE.CanvasTexture(fascia),-12.45,3.08,-1.151,6.50,.674);
-  const labWindows=[-17.15,-15.65,-9.45];
-  for(const x of labWindows){
-    box(x,1.89,-2.496,1.25,1.47,.10,ink);
-    box(x,1.91,-2.426,1.13,1.33,.05,'#84b2b8');
-    box(x,1.91,-2.385,.055,1.32,.04,ivory);
-    box(x,1.67,-2.374,1.14,.05,.04,ivory);
-    box(x,1.19,-2.41,1.35,.06,.19,'#9b9e89');
-  }
-  scene.add(coastalGlazing(labWindows.map(x=>[x,1.91,-2.395,1.13,1.33]),maxAnisotropy));
-  box(-13.0,1.73,-2.42,3.48,1.96,.11,'#61757a');
-  box(-13.0,1.73,-2.35,3.34,1.84,.09,'#eeeede');
-  const ready=new Promise((resolve,reject)=>{
-    new THREE.TextureLoader().load(boardUrl.href,texture=>{
-      const imageAspect=texture.image.width/texture.image.height;
-      texture.repeat.y=imageAspect/(3.22/1.72);
-      texture.offset.y=(1-texture.repeat.y)*.52;
-      objectTexture(texture,-13.0,1.73,-2.288,3.22,1.72);
-      resolve();
-    },undefined,reject);
-  });
-  box(-16.5,1.03,-1.92,2.75,.14,.72,'#b98250');
-  for(const x of [-17.55,-15.44]) box(x,.72,-1.92,.13,.62,.53,ink);
-  box(-16.50,1.32,-1.98,.70,.44,.19,ink);
-  box(-16.50,1.33,-1.872,.54,.29,.03,'#a7c4bf');
-  box(-15.73,1.18,-1.86,.31,.19,.28,orange);
-  box(-9.32,1.01,-1.88,.56,.95,.50,'#829697');
-  for (const x of [-16.9,-16.2]) {
-    box(x,3.68,-5.3,.52,.52,.68,'#c1c8bc');
-    box(x,3.97,-5.3,.64,.10,.78,'#82989a');
-  }
+  addRadarLaboratory(scene,{box,rod,post},maxAnisotropy);
 
   // Roof-mounted receiver, lattice mast and parasitic antenna elements.
   const observe=new THREE.Group();
@@ -621,6 +564,7 @@ export function createWorld(canvas) {
     post(x,-.15,z,.04,.29,ink);
   }
 
+  addStationDetails(scene, { rod });
   const carRoot=createSurveyRover();
   scene.add(carRoot);
   flush();
@@ -713,5 +657,5 @@ export function createWorld(canvas) {
     if(sun.shadow.map)sun.shadow.map.dispose();
     renderer.dispose();
   }
-  return { render, ready, dispose };
+  return { render, ready: Promise.resolve(), dispose };
 }

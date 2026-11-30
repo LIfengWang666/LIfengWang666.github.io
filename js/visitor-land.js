@@ -47,14 +47,30 @@ export function makePikachu() {
   return finish();
 }
 
-function toadEye(c,x,y,s) {
-  c.save();c.translate(x,y);c.scale(s*1.13,2.06);
-  c.fillStyle='#304a48';c.beginPath();c.moveTo(-42,-43);c.bezierCurveTo(-14,-64,20,-49,42,-26);
-  c.bezierCurveTo(33,14,25,48,-18,48);c.bezierCurveTo(-49,42,-51,1,-42,-43);c.fill();
-  c.fillStyle='#fff5df';c.beginPath();c.moveTo(-39,-37);c.bezierCurveTo(-10,-54,17,-41,36,-23);
-  c.bezierCurveTo(27,18,20,42,-16,41);c.bezierCurveTo(-43,38,-46,1,-39,-37);c.fill();
-  oval(c,-4,-1,23,41,'#b95555');oval(c,-4,-6,16,31,'#8b424b');
-  oval(c,-2,-11,6,26,'#493139');oval(c,-9,-24,7,8,'#fff8e8');
+function bulbasaurEye(c,x,side) {
+  // The near-vertical iris meets the outer lid. The white wedge faces the snout.
+  c.save();c.translate(x,417);c.scale(side,3.23);
+  const lid=new Path2D('M-44 48 C-42 15 -22 -37 3 -53 C16 -61 38 -25 43 6 Q47 23 45 41 Q4 54 -44 48 Z');
+  c.fillStyle='#284849';c.fill(lid);
+  c.save();c.clip(lid);
+  c.fillStyle='#f8faf3';c.fill(new Path2D('M-40 46 C-38 13 -18 -38 4 -51 Q31 -43 42 20 L42 39 Q7 50 -40 46 Z'));
+  const red=c.createLinearGradient(0,-51,0,47);
+  red.addColorStop(0,'#af404f');red.addColorStop(.58,'#d85963');red.addColorStop(1,'#e78283');
+  c.fillStyle=red;c.fill(new Path2D('M4 -51 C-9 -39 -15 -9 -15 19 Q-15 37 -10 48 L43 40 Q48 -10 17 -45 Z'));
+  oval(c,12,-8,9,25,'#fffaf2',-.027);
+  c.restore();c.restore();
+}
+
+function eeveeEye(c,x,side) {
+  // The convex cheek widens the UV map horizontally, so the drawing is tall and narrow here.
+  c.save();c.translate(x,422);c.scale(side,1);
+  const lid=new Path2D('M-23 135 C-34 85 -30 -65 -13 -136 C-3 -184 11 -198 21 -158 C36 -99 36 69 23 123 C13 172 -9 180 -23 135 Z');
+  c.fillStyle='#312623';c.fill(lid);c.clip(lid);
+  const iris=c.createLinearGradient(0,-100,0,158);
+  iris.addColorStop(0,'#322423');iris.addColorStop(.50,'#563825');iris.addColorStop(1,'#986a37');
+  c.fillStyle=iris;c.fill(new Path2D('M-20 129 C-31 61 -24 -86 -9 -141 Q8 -200 18 -151 C31 -90 33 67 19 122 Q2 182 -20 129 Z'));
+  c.fillStyle='#292021';c.fill(new Path2D('M-17 -154 L24 -159 C31 -83 23 11 12 54 Q1 98 -11 53 Q-22 9 -17 -154 Z'));
+  oval(c,1-side*5,-103,8.5,38,'#fffaf0',.025);
   c.restore();
 }
 
@@ -68,18 +84,23 @@ export function makeBulbasaur() {
   piece(loft([[.18,.26,.40,-.10],[.29,.48,.65,-.13],[.55,.55,.69,-.14],
     [.72,.49,.57,-.13],[.82,.30,.37,-.11],[.855,.006,.012,-.10]],{power:.93}),'#fff',{map:trunk});
   const face=paint(green,c=>{
-    point(c,[[450,178],[487,201],[479,233],[449,253],[426,239],[437,214]],spot);
-    point(c,[[534,178],[556,201],[557,235],[538,246],[520,217]],spot);
-    point(c,[[566,251],[578,263],[575,287],[561,292],[551,270]],spot);
-    point(c,[[402,207],[417,219],[414,242],[392,249],[387,231]],spot);
-    toadEye(c,402,423,-1);toadEye(c,598,423,1);
-    oval(c,476,584,5,10,'#447873',-.60);oval(c,524,584,5,10,'#447873',.60);
-    stroke(c,'#41675d',7,[363,640,394,660,440,721,500,723,557,721,603,663,636,641]);
-    point(c,[[410,680],[432,695],[419,721]],'#fff4dc');
-    point(c,[[590,680],[568,695],[581,721]],'#fff4dc');
+    point(c,[[460,153],[495,107],[522,122],[508,174],[479,212],[461,196]],spot);
+    point(c,[[441,230],[456,215],[456,259],[444,273]],spot);
+    point(c,[[518,307],[539,255],[541,328],[523,343],[509,328]],spot);
+    bulbasaurEye(c,400,-1);bulbasaurEye(c,600,1);
+    for(const side of [-1,1])
+      stroke(c,'#507d75',3.5,[500+side*57,294,500+side*63,268,500+side*65,240,500+side*70,223]);
+    oval(c,475,595,3.7,7,'#3e655e',-.55);oval(c,525,595,3.7,7,'#3e655e',.55);
+    const mouth=new Path2D('M356 623 C389 662 438 677 499 676 C561 677 615 661 645 620 C634 677 581 771 510 785 C455 799 384 727 356 623 Z');
+    c.fillStyle='#3f4850';c.fill(mouth);
+    c.fillStyle='#a76c84';c.fill(new Path2D('M375 650 C428 692 570 694 626 651 C604 703 566 753 511 769 C465 784 410 728 375 650 Z'));
+    c.fillStyle='#d69cb0';c.fill(new Path2D('M411 710 C452 689 530 724 600 675 C573 731 542 756 504 769 C469 775 435 745 411 710 Z'));
+    point(c,[[385,653],[400,662],[395,682],[389,681]],'#fff8e9');
+    point(c,[[602,661],[615,652],[609,681],[603,683]],'#fff8e9');
   });
   piece(loft([[0,.12,.19,.05],[.07,.37,.30,.075],[.21,.52,.43,.085],[.37,.548,.43,.042],
-    [.53,.51,.39,.004],[.68,.42,.32,-.005],[.76,.25,.19,-.008],[.79,.008,.01,0]],{power:.80}),
+    [.53,.51,.39,.004],[.68,.42,.32,-.005],[.76,.25,.19,-.008],[.79,.008,.01,0]],
+    {power:.80,relief:(a,v)=>.042*Math.exp(-1.6*a*a-70*(v-.36)**2)}),
     '#fff',{map:face,at:[0,.39,.43]});
   for(const s of [-1,1]){
     piece(sweep([[s*.33,.97,.34,.105,.115],[s*.427,1.10,.33,.126,.114],[s*.465,1.20,.29,.085,.078],
@@ -132,10 +153,12 @@ export function makeEevee() {
       {axis:[co,0,-si]}),cream);
   }
   const face=paint(fur,c=>{
-    for(const s of [-1,1])brightEye(c,500+s*78,403,40,126,'#b78856',s*.035);
-    oval(c,500,581,17,18,'#392f30');
-    stroke(c,'#4f3932',8,[466,636,480,661,492,654,500,641,506,655,520,662,533,637]);
-    for(const s of [-1,1])oval(c,500+s*132,548,21,13,'#c18a64',s*.1);
+    for(const s of [-1,1]){
+      eeveeEye(c,500+s*84,s);
+      stroke(c,'#6b503a',4.5,[500+s*57,277,500+s*60,252,500+s*64,237,500+s*68,225]);
+    }
+    oval(c,500,544,10,13,'#32272a');
+    stroke(c,'#513a30',7.2,[448,613,465,644,481,635,499,636,520,640,538,649,551,619]);
   });
   piece(loft([[0,.085,.12,.06],[.069,.262,.252,.07],[.202,.395,.317,.06],[.317,.416,.32,.04],
     [.48,.365,.301,.008],[.574,.26,.228,-.01],[.623,.13,.13,-.015],[.635,.005,.007,-.019]],
@@ -155,8 +178,8 @@ export function makeEevee() {
       [s*.441,1.743,.063,.09,.024],[s*.522,up-.14,.023,.048,.018],[s*.564,up-.068,-.005,.003,.003]],
       {sides:18}),dark);
   }
-  for(const [x,dx,h] of [[-.11,-.08,1.48],[0,.025,1.515],[.1,.062,1.465]]){
-    piece(sweep([[x,1.39,.085,.07,.07],[x+dx*.5,1.445,.064,.048,.047],[x+dx,h,.032,.003,.005]]),fur);
+  for(const [x,dx,h] of [[-.13,-.075,1.487],[-.057,-.057,1.532],[.030,-.042,1.55],[.113,.02,1.505]]){
+    piece(sweep([[x,1.40,.085,.072,.057],[x+dx*.5,1.455,.061,.055,.043],[x+dx,h,.033,.003,.005]]),fur);
   }
   return finish();
 }

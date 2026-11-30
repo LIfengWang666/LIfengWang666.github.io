@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
-import {makePikachu,makeBulbasaur,makeEevee} from './visitor-land.js';
-import {makeLapras,makePsyduck} from './visitor-water.js';
+import {makePikachu,makeBulbasaur,makeEevee} from './visitor-land.js?v=field-stations-4';
+import {makeLapras,makePsyduck} from './visitor-water.js?v=field-stations-4';
 
 function footprintTexture(){
   const c=document.createElement('canvas');c.width=96;c.height=96;

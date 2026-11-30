@@ -1,4 +1,19 @@
-import {sculpt,loft,sweep,line,paint,oval,stroke,brightEye} from './visitor-sculpt.js';
+import {sculpt,loft,sweep,line,paint,oval,stroke} from './visitor-sculpt.js';
+
+function laprasEye(c,x,side) {
+  c.save();c.translate(x,108);c.scale(side,1);
+  // A low upper lid cuts across both the iris and the inner white wedge.
+  const socket=new Path2D('M-47 23 C-25 -3 8 -20 43 -17 Q41 6 32 25 C10 33 -22 33 -47 23 Z');
+  c.fillStyle='#304652';c.fill(socket);c.save();c.clip(socket);
+  c.fillStyle='#f6f8ed';c.fill(new Path2D('M-41 22 Q-7 -12 38 -13 L29 22 Q-5 33 -41 22 Z'));
+  c.fillStyle='#544438';c.fill(new Path2D('M1 -17 Q-6 1 -1 28 Q18 31 34 24 L41 -18 Z'));
+  c.fillStyle='#9c815b';c.fill(new Path2D('M3 -17 Q-3 3 3 25 Q18 30 30 21 L38 -16 Z'));
+  oval(c,18,-4,11,23,'#383432');oval(c,22,-7,6,14,'#fffbec');
+  c.restore();
+  stroke(c,'#304652',4.7,[-44,22,-20,-4,14,-19,44,-17]);
+  stroke(c,'#477081',3.8,[-44,4,-36,-11,-24,-26,-11,-32]);
+  c.restore();
+}
 
 export function makeLapras() {
   const {piece,egg,finish}=sculpt(),blue='#65a8c2',cream='#e9d5a3';
@@ -25,30 +40,38 @@ export function makeLapras() {
   piece(sweep([[0,.11,-.71,.21,.12],[0,.067,-.94,.164,.090],[.035,.01,-1.15,.081,.051],[.080,-.028,-1.31,.006,.006]]),blue);
   const throat=paint(blue,c=>{
     c.fillStyle=cream;c.beginPath();c.moveTo(347,1000);
-    c.bezierCurveTo(362,840,377,588,382,408);c.bezierCurveTo(385,308,407,278,425,275);
-    c.bezierCurveTo(461,272,479,283,500,284);c.bezierCurveTo(531,284,555,267,579,274);
-    c.bezierCurveTo(616,278,620,393,623,503);c.bezierCurveTo(628,738,652,894,656,1000);c.closePath();c.fill();
+    c.bezierCurveTo(359,780,374,517,391,346);c.bezierCurveTo(404,289,418,269,408,243);
+    c.bezierCurveTo(391,226,346,211,342,165);c.bezierCurveTo(342,151,350,151,358,162);
+    c.bezierCurveTo(383,182,443,177,500,177);c.bezierCurveTo(559,177,617,184,642,162);
+    c.bezierCurveTo(651,151,658,151,658,166);c.bezierCurveTo(654,213,607,226,591,244);
+    c.bezierCurveTo(582,269,595,293,608,345);c.bezierCurveTo(627,520,642,806,656,1000);c.closePath();c.fill();
     for(const s of [-1,1]){
-      brightEye(c,500+s*122,137,34,43,'#966a54',s*-.15);
-      stroke(c,'#416374',5,[500+s*148,106,500+s*136,99,500+s*122,98,500+s*107,103]);
-      oval(c,500+s*42,159,6.5,6,'#527e8b',s*.39);
+      laprasEye(c,500+s*128,s);
+      oval(c,500+s*33,162,3.6,5.3,'#385e6b',s*.39);
+      oval(c,500+s*201,181,8,13,'#4b91ae',s*.29);
+      oval(c,500+s*218,209,4.5,7,'#4b91ae',s*.29);
     }
-    stroke(c,'#406775',6,[401,218,452,244,544,239,599,217]);
+    stroke(c,'#476b74',3.7,[349,158,383,183,445,176,500,177,554,176,617,184,651,158]);
   });
   piece(loft([[.142,.33,.36,.22],[.36,.345,.36,.32],[.62,.253,.245,.41],
     [.91,.180,.178,.52],[1.14,.153,.151,.60],[1.28,.207,.197,.65],[1.36,.306,.330,.78],
     [1.442,.366,.430,.796],[1.54,.353,.334,.709],[1.636,.276,.251,.65],
     [1.702,.144,.153,.635],[1.725,.007,.011,.62]],{sides:34,steps:4}),'#fff',{map:throat});
   for(const s of [-1,1]){
-    piece(sweep([[s*.202,1.56,.612,.069,.073],[s*.298,1.618,.562,.107,.098],
-      [s*.401,1.682,.511,.112,.093],[s*.454,1.744,.535,.077,.073],
-      [s*.434,1.784,.586,.049,.054],[s*.384,1.773,.606,.027,.030]],
-      {axis:[0,0,1],sides:18}),blue);
-    piece(line([[s*.328,1.646,.614],[s*.393,1.669,.627],[s*.442,1.714,.605],
-      [s*.439,1.756,.621],[s*.413,1.768,.641],[s*.388,1.757,.634]],.013),'#53849a');
+    piece(sweep([[s*.202,1.56,.611,.073,.077],[s*.289,1.62,.562,.101,.090],
+      [s*.36,1.69,.526,.085,.081]],{axis:[0,0,1],sides:18}),blue);
+    egg(blue,s*.373,1.707,.527,.306,.315,.2,0,s*.644,0,22);
+    const curl=[];
+    for(let i=0;i<=15;i++){
+      const t=i/15,angle=-1.74-4.88*t,radius=.96-.80*t;
+      const sideways=.153*Math.cos(angle)*radius,up=.1575*Math.sin(angle)*radius;
+      const outward=.10*Math.sqrt(1-radius*radius)+.002;
+      curl.push([s*(.373+.80*sideways+.60*outward),1.707+up,.527-.60*sideways+.80*outward]);
+    }
+    piece(line(curl,.0065),'#4c839a');
   }
-  piece(sweep([[0,1.64,.725,.08,.079],[0,1.72,.726,.070,.068],
-      [0,1.837,.752,.041,.045],[0,1.907,.786,.006,.009]],{sides:18}),'#d8d9c2');
+  piece(sweep([[0,1.635,.782,.075,.076],[0,1.71,.798,.066,.061],
+      [0,1.814,.83,.040,.041],[0,1.862,.859,.002,.003]],{sides:18}),blue);
   const shell=paint('#9296a3',c=>{
     for(let i=0;i<8;i++){
       const x=i*125;
@@ -69,27 +92,26 @@ export function makeLapras() {
 }
 
 export function makePsyduck() {
-  const {piece,egg,finish}=sculpt(),gold='#eab849',cream='#e3ca98',ink='#393b3c';
+  const {piece,egg,finish}=sculpt(),gold='#edc35a',cream='#f0e5c7',ink='#393b3c';
   const skin=paint(gold,c=>{
     for(const s of [-1,1]){
-      oval(c,500+s*87,245,48,69,'#a39063',s*-.09);
-      oval(c,500+s*87,245,45,65,'#fbf5df',s*-.09);
-      oval(c,500+s*82,253,10,14,'#3c3936');oval(c,497+s*82,249,2.8,3.6,'#ebe5d1');
+      c.save();c.translate(500+s*83,235);c.scale(s,1);
+      const eye=new Path2D('M-54 10 C-54 -28 -36 -60 -6 -64 C26 -70 52 -44 55 -6 C59 37 37 63 3 63 C-30 65 -49 43 -54 10 Z');
+      c.fillStyle='#675943';c.fill(eye);
+      c.translate(0,-.5);c.scale(.956,.941);c.fillStyle='#fbfaf1';c.fill(eye);c.restore();
+      oval(c,500+s*82,236,3.0,4.1,'#373532');
     }
   });
   piece(loft([[-.25,.13,.13,-.075],[-.15,.31,.325,-.074],[.043,.39,.37,-.072],
     [.27,.386,.345,-.054],[.49,.335,.286,-.024],[.64,.25,.242,.012],
     [.734,.343,.332,.048],[.88,.426,.405,.072],[1.056,.443,.404,.062],[1.22,.40,.36,.03],
     [1.36,.294,.26,.012],[1.443,.164,.150,0],[1.46,.005,.008,0]],{sides:34,steps:4}),'#fff',{map:skin});
-  const billMap=paint(cream,c=>{
-    c.fillStyle='#c8a97a';c.fillRect(0,609,1000,391);
-    stroke(c,'#9e835c',14,[0,603,297,615,732,615,1000,603]);
-  });
-  piece(loft([[-.085,.037,.073,.075],[-.060,.19,.235,.09],[-.022,.281,.32,.09],
-    [.022,.279,.314,.09],[.070,.231,.245,.062],[.113,.13,.118,-.012],[.117,.048,.058,-.03]],
-     {power:.79,sides:32}),'#fff',{map:billMap,at:[0,.822,.405]});
+  piece(sweep([[0,.878,.282,.160,.079],[0,.915,.396,.246,.100],
+    [0,.891,.513,.226,.100],[0,.824,.664,.266,.088],[0,.779,.769,.285,.083],
+    [0,.753,.846,.224,.064],[0,.746,.904,.106,.039],[0,.744,.920,.0005,.0005]],
+    {axis:[1,0,0],sides:28,steps:4,shade:(_t,a)=>Math.cos(a)>.73?'#e0d0ad':cream}),'#fff');
   for(const s of [-1,1]){
-    egg('#816b4d',s*.083,.928,.488,.047,.015,.039,.24,s*.20);
+    egg('#76694f',s*.072,.993,.490,.024,.012,.051,.25,s*.20);
     piece(sweep([[s*.276,.447,-.01,.101,.108],[s*.423,.563,.084,.123,.122],
       [s*.506,.715,.135,.107,.105],[s*.498,.874,.135,.083,.085],
       [s*.437,.999,.109,.071,.072]],{sides:18}),gold);
