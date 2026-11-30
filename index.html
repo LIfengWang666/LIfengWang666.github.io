@@ -7,25 +7,36 @@
   <meta name="description" content="Drive through Lifeng Wang’s coastal world. Stop at the radar lab, travel pier and trading studio.">
   <title>Lifeng Wang | Coastal Drive</title>
   <link rel="icon" href="assets/initial.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="assets/coastal-arrival.webp?v=coastal-detail-2" media="not all and (max-width: 55rem) and (orientation: portrait)" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/coastal-arrival-portrait.webp?v=coastal-detail-2" media="(max-width: 55rem) and (orientation: portrait)" fetchpriority="high">
-  <link rel="stylesheet" href="css/site.css?v=coastal-detail-2">
-  <link rel="stylesheet" href="css/stops.css">
-  <noscript><style>.game-control,.itinerary,.console,#world,.bottom-keys,.touch,.skip{display:none!important}</style></noscript>
-  <script type="module" src="js/stops.js"></script>
-  <script type="module" src="js/game.js?v=coastal-detail-2"></script>
+  <link rel="preload" as="image" href="assets/coastal-arrival.webp?v=tide-title-3" media="not all and (max-width: 55rem) and (orientation: portrait)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/coastal-arrival-portrait.webp?v=tide-title-3" media="(max-width: 55rem) and (orientation: portrait)" fetchpriority="high">
+  <link rel="stylesheet" href="css/site.css?v=tide-title-3">
+  <link rel="stylesheet" href="css/stops.css?v=tide-title-3">
+  <link rel="stylesheet" href="css/mobile-drive.css?v=tide-title-3">
+  <noscript><style>.title-start,.title-route,.hud-top,.console,#world,.bottom-keys,.touch,.skip{display:none!important}</style></noscript>
+  <script type="module" src="js/game.js?v=tide-title-3"></script>
+  <script type="module" src="js/mobile-drive.js?v=tide-title-3"></script>
 </head>
-<body data-mode="loading">
+<body data-mode="loading" data-entered="false">
   <a class="skip" href="#world">Skip to driving controls</a>
   <main id="main" class="game-shell">
     <div class="scene">
       <canvas id="world" tabindex="0" aria-label="Drive the coast road. Use W or the up arrow to accelerate, A and D to steer, Space to brake, and E to explore a stop."></canvas>
     </div>
 
+    <section class="title-screen" data-title-screen aria-labelledby="coast-title">
+      <div class="title-bearing" aria-hidden="true"><i></i></div>
+      <div class="title-mast"><span class="coast-mark" aria-hidden="true"><i></i></span><span>Coastal Drive</span></div>
+      <div class="title-copy">
+        <h1 id="coast-title"><span>Lifeng</span> <em>Wang</em></h1>
+        <button class="title-start" type="button" data-action="start"><span class="launch-arrow" aria-hidden="true">→</span><span>Press any key or tap to enter</span></button>
+        <noscript><nav class="offline-intro direct-links" aria-label="Visit the coast"><a href="#field-lab">Radar lab</a><a href="#field-pier">Travel pier</a><a href="#field-studio">Trading studio</a><a href="https://github.com/LIfengWang666">GitHub</a></nav></noscript>
+      </div>
+      <ol class="title-route" aria-label="Driving route"><li>Radar lab</li><li>Travel pier</li><li>Trading studio</li></ol>
+    </section>
+
     <header class="hud-top">
       <a class="identity glass" href="https://github.com/LIfengWang666" data-open-stop="about" aria-label="About Lifeng Wang">
-        <span class="coast-mark" aria-hidden="true"><i></i></span>
-        <div class="identity-copy"><h1>Lifeng Wang</h1><small>Coastal Drive</small></div>
+        <span class="live-light" aria-hidden="true"></span><strong>LIVE</strong>
       </a>
       <nav class="hud-tools glass" aria-label="Game and route">
         <button class="tool game-control" type="button" data-action="overview" hidden>
@@ -49,7 +60,8 @@
         <details class="manual game-control" name="coast-menu">
           <summary class="tool" aria-label="Controls"><span class="tool-icon keys-icon" aria-hidden="true"></span><span class="control-label">Controls</span></summary>
           <div class="popover">
-            <dl><dt>Drive / reverse</dt><dd>W / S or ↑ / ↓</dd><dt>Steer</dt><dd>A / D or ← / →</dd><dt>Brake</dt><dd>Space</dd><dt>Explore a stop</dt><dd>E or Enter</dd><dt>Map / drive</dt><dd>M or Esc</dd><dt>Return to lab</dt><dd>R</dd></dl>
+            <dl class="keyboard-guide"><dt>Drive / reverse</dt><dd>W / S or ↑ / ↓</dd><dt>Steer</dt><dd>A / D or ← / →</dd><dt>Brake</dt><dd>Space</dd><dt>Explore a stop</dt><dd>E, Enter or 1</dd><dt>Map / drive</dt><dd>M or Esc</dd><dt>Return to lab</dt><dd>R</dd></dl>
+            <dl class="touch-guide" hidden><dt>Drive / reverse</dt><dd>Hold Gas / Reverse</dd><dt>Steer</dt><dd>Hold Left or Right</dd><dt>Park</dt><dd>Release Gas, hold Brake</dd><dt>Visit directly</dt><dd>Choose a place in Stops</dd></dl>
             <button class="reset" type="button" data-action="reset" hidden>Return car to lab</button>
           </div>
         </details>
@@ -62,17 +74,24 @@
         <div class="meter" aria-label="Vehicle speed"><span data-game="speed">0</span><small>km/h</small></div>
       </div>
       <p class="trip-status" data-game="status" role="status">Preparing the coast road.</p>
-      <div class="commands"><button class="visit" type="button" data-action="interact" hidden><kbd aria-hidden="true">E</kbd><span data-interact-label>Open radar lab</span><span aria-hidden="true">↗</span></button></div>
+      <div class="commands"><button class="visit" type="button" data-action="interact" hidden><kbd aria-hidden="true">E</kbd><span data-interact-label>Open radar lab</span><span class="brake-prompt" hidden>Brake to park</span><span aria-hidden="true">↗</span></button></div>
+      <p class="drive-tip" data-drive-tip hidden>Hold Gas to drive. Lift to slow down.</p>
       <progress class="route-progress" data-game="progress" max="100" value="0" aria-label="Position along the three-stop route"></progress>
     </section>
 
     <div class="bottom-keys glass" aria-label="Driving shortcuts"><span><kbd>W</kbd><b>/</b><kbd>↑</kbd> Drive</span><span><kbd>A</kbd><kbd>D</kbd> Steer</span></div>
     <div class="touch" aria-label="Touch driving controls">
-      <div class="steer-controls glass"><button type="button" data-drive="left" aria-label="Steer left">←</button><button type="button" data-drive="right" aria-label="Steer right">→</button></div>
-      <div class="pedals glass"><button type="button" data-drive="reverse" aria-label="Reverse">↓</button><button type="button" data-drive="brake" aria-label="Brake">Brake</button><button type="button" data-drive="forward" aria-label="Accelerate"><span aria-hidden="true">↑</span> Gas</button></div>
+      <div class="steer-controls glass">
+        <button type="button" data-drive="left" aria-label="Steer left"><span class="drive-symbol" aria-hidden="true">←</span><span class="drive-word">Left</span></button>
+        <button type="button" data-drive="right" aria-label="Steer right"><span class="drive-symbol" aria-hidden="true">→</span><span class="drive-word">Right</span></button>
+      </div>
+      <div class="pedals glass">
+        <button type="button" data-drive="reverse" aria-label="Reverse"><span class="drive-symbol" aria-hidden="true">↓</span><span class="drive-word">Reverse</span></button>
+        <button type="button" data-drive="brake" aria-label="Brake"><span class="drive-symbol" aria-hidden="true">Ⅱ</span><span class="drive-word">Brake</span></button>
+        <button type="button" data-drive="forward" aria-label="Accelerate"><span class="drive-symbol" aria-hidden="true">↑</span><span class="drive-word">Gas</span></button>
+      </div>
     </div>
     <noscript>
-      <section class="offline-intro glass"><strong>Explore the coast</strong><p>Choose a stop to visit.</p><nav class="direct-links"><a href="#field-lab">Radar lab</a><a href="#field-pier">Travel pier</a><a href="#field-studio">Trading studio</a></nav></section>
       <section id="field-lab" class="field-note glass"><h2>Radar lab</h2><p>My undergraduate research explores radar ranging, vital signs and direction finding.</p><nav class="direct-links"><a href="assets/research-whiteboard.webp">Research whiteboard</a><a href="https://arxiv.org/abs/2610.13433">arXiv preprint</a><a href="assets/doa-sigmoid-label.png">Research figure</a></nav><a href="#main">Return to the coast</a></section>
       <section id="field-pier" class="field-note glass"><h2>Travel pier</h2><p>Open a photograph from my travels.</p><nav class="direct-links"><a href="assets/japan-tokyo.webp">Japan</a><a href="assets/vietnam-bay.webp">Vietnam</a><a href="assets/hong-kong-harbour.webp">Hong Kong</a></nav><a href="#main">Return to the coast</a></section>
       <section id="field-studio" class="field-note glass"><h2>Trading studio</h2><p>Value investing and my own trading platform.</p><nav class="direct-links"><a href="assets/holdings-chart.svg">Personal portfolio allocation</a></nav><a href="#main">Return to the coast</a></section>

@@ -10,7 +10,9 @@ Run the command below from this directory, then open [the local site](http://127
 python -m http.server 8000 --bind 127.0.0.1
 ~~~
 
-The homepage opens with the car parked outside the radar lab. Use the arrow keys or WASD to drive, Space to brake and E to explore a stop. Touch controls are available on mobile. Press M to switch between driving and the island map. The [map link](https://lifengwang666.github.io/?view=map) opens the full route directly.
+The homepage opens on Lifeng Wang’s title screen. Press a key or tap the screen to enter the game outside the radar lab. Use the arrow keys or WASD to drive, Space to brake and E, Enter or 1 to open a stop when parked. Press M to switch between driving and the island map. The [map link](https://lifengwang666.github.io/?view=map) opens the full route directly.
+
+On a phone, hold the accelerator with your right thumb and use the left or right arrow with your left thumb to steer. Release the accelerator to slow down or hold Brake to stop. Tap the station’s Open button to enter its exhibit. The Stops menu also opens any of the three exhibits directly.
 
 The route menu opens each exhibit individually. Browsers without WebGL show a still of the laboratory arrival with the exhibits accessible through the menu.
 

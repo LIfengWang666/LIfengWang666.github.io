@@ -1,0 +1,147 @@
+.drive-tip, .manual .touch-guide, .brake-prompt {
+  display: none;
+}
+
+@media screen and (pointer: coarse), screen and (max-width: 46rem) {
+  .game-shell {
+    --drive-key-height: clamp(3rem, 7dvh, 3.6rem);
+    --drive-key-width: clamp(2.75rem, 13vw, 4rem);
+    --drive-key-gap: .23rem;
+    --drive-group-inset: .19rem;
+  }
+
+  .touch > div {
+    gap: var(--drive-key-gap);
+    padding: var(--drive-group-inset);
+    border-radius: .65rem;
+    touch-action: none;
+    -webkit-touch-callout: none;
+  }
+
+  .touch button {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: .13rem;
+    min-width: var(--drive-key-width);
+    min-height: var(--drive-key-height);
+    padding: .12rem .26rem;
+    border-radius: .4rem;
+    background: rgb(255 254 235 / 7%);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .touch .drive-symbol,
+  .touch [data-drive="forward"] .drive-symbol {
+    font: 650 1.23rem/.94 "Instrument Sans", sans-serif;
+  }
+
+  .touch .drive-word,
+  .touch [data-drive="forward"] .drive-word {
+    font: 650 .72rem/1.08 "Instrument Sans", sans-serif;
+  }
+
+  .touch [data-drive="forward"] {
+    min-width: calc(var(--drive-key-width) + .46rem);
+  }
+
+  .touch [data-drive="brake"] .drive-symbol {
+    font-family: Arial, sans-serif;
+    font-size: 1.06rem;
+  }
+
+  .touch button:is(:active, [data-pressed]) {
+    background: #ffedc4;
+    color: #123538;
+    box-shadow: inset 0 0 0 2px #865a27;
+  }
+
+  body[data-mode="driving"] .console {
+    bottom: calc(var(--bottom) + var(--drive-key-height) + 2 * var(--drive-group-inset) + .48rem);
+    width: fit-content;
+    max-width: calc(100% - var(--left) - var(--right));
+    padding: .34rem .55rem;
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto;
+    align-items: center;
+    column-gap: .6rem;
+    border-radius: .54rem;
+  }
+
+  .console-main { gap: .5rem; }
+  .console .meter { padding-left: .45rem; }
+  .console .trip { gap: .32rem; }
+  .console .trip strong { font-size: 1rem; }
+  .console .position-symbol { width: .55rem; height: .55rem; }
+  .console .commands:has(.visit[hidden]) { display: none; }
+
+  .console .visit {
+    min-height: 2.75rem;
+    margin: 0;
+    padding: .28rem .63rem;
+    gap: .27rem;
+    font-size: .81rem;
+    line-height: 1.12;
+    text-align: left;
+  }
+
+  .console .visit:disabled {
+    background: transparent;
+    border-color: #9eaaa1;
+    color: var(--pale);
+    opacity: 1;
+  }
+  .console .visit:disabled:has(.brake-prompt:not([hidden])) :is([data-interact-label], span:last-child) { display: none; }
+  .console .visit:disabled .brake-prompt { display: inline; }
+
+  .drive-tip {
+    grid-column: 1 / -1;
+    display: block;
+    margin: .12rem 0 .08rem;
+    color: var(--muted);
+    font-size: .76rem;
+    line-height: 1.27;
+  }
+
+  body:not([data-mode="driving"]) .drive-tip { display: none; }
+  .manual .keyboard-guide { display: none; }
+  .manual .touch-guide {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    font-size: .85rem;
+    line-height: 1.35;
+  }
+  .manual .touch-guide dd { overflow-wrap: anywhere; }
+  .itinerary button, .hud-tools .tool { min-height: 2.75rem; }
+  .hud-tools .manual > summary { min-width: 2.75rem; }
+}
+
+@media screen and (pointer: coarse) {
+  .manual .keys-icon { width: .77rem; height: 1.12rem; border-radius: .18rem; }
+  .manual .keys-icon::before { display: none; }
+  .manual .keys-icon::after { left: 31%; right: 31%; bottom: 12%; }
+}
+
+@media screen and (hover: hover) and (pointer: fine) and (max-width: 46rem) {
+  .manual .keyboard-guide { display: grid; }
+  .manual .touch-guide { display: none; }
+}
+
+@media screen and (max-height: 30rem) and (orientation: landscape) and (pointer: coarse) {
+  .game-shell { --drive-key-height: 2.75rem; --drive-key-width: 3.15rem; }
+  body[data-mode="driving"] .console {
+    left: 50%;
+    bottom: var(--bottom);
+    max-width: calc(100% - var(--left) - var(--right) - 22rem);
+    transform: translateX(-50%);
+  }
+}
+
+@media screen and (max-height: 30rem) and (max-width: 41.5rem) and (orientation: landscape) and (pointer: coarse) {
+  body[data-mode="driving"] .console {
+    left: var(--left);
+    bottom: calc(var(--bottom) + var(--drive-key-height) + .87rem);
+    max-width: calc(100% - var(--left) - var(--right));
+    transform: none;
+  }
+}

@@ -65,9 +65,9 @@ function lab() {
 
   if (labPage === 'paper') return `
     <section class="ex-exhibit">
-      <a class="ex-media ex-paper" href="assets/doa-sigmoid-label.png" target="_blank" rel="noopener" aria-label="Open the full research figure">
+      <button class="ex-media ex-paper" type="button" data-action="paper-full" aria-label="Open the full research figure">
         <img src="assets/doa-sigmoid-label.png" width="3600" height="1440" alt="A two-step sigmoid label next to its derivative, with peaks at the two source angles.">
-      </a>
+      </button>
       <div class="ex-story"><h3>Where did that signal come from?</h3>
         <p class="ex-meta ex-paper-meta"><span>Under review at ICASSP 2027</span>
           <a href="https://arxiv.org/abs/2610.13433" target="_blank" rel="noopener">arXiv:2610.13433</a></p>
@@ -77,7 +77,7 @@ function lab() {
           <a href="https://2027.ieeeicassp.org/" target="_blank" rel="noopener">Conference site</a>
         </div>
       </div>
-      <div class="ex-tools"><a href="assets/doa-sigmoid-label.png" target="_blank" rel="noopener">Open full figure</a></div>
+      <div class="ex-tools"><button class="ex-text-button" type="button" data-action="paper-full">Open full figure</button></div>
     </section>`;
 
   return `
@@ -91,12 +91,24 @@ function lab() {
     </section>`;
 }
 
-function boardFull() {
-  return `<div class="ex-reader">
-    <div class="ex-reader-nav"><button type="button" class="ex-next" data-action="board-back">Back to notebook</button>
-      <a href="assets/research-whiteboard.webp" target="_blank" rel="noopener">Open original image</a></div>
-    <img class="ex-full" src="assets/research-whiteboard.webp" width="960" height="1280" alt="Complete, uncropped photograph of Lifeng Wang’s research whiteboard.">
-  </div>`;
+function zoomButton() {
+  return '<button type="button" class="ex-next ex-zoom" data-action="zoom" aria-pressed="false" aria-controls="ex-image-viewport">Zoom in</button>';
+}
+
+function imageViewport(file, alt, width, height) {
+  return `<div id="ex-image-viewport" class="ex-viewport" style="--ex-ratio:${width / height}">
+    <img class="ex-full" src="${file}" width="${width}" height="${height}" alt="${alt}"></div>`;
+}
+
+function labReader() {
+  const paper = labPage === 'paper-full';
+  const file = paper ? 'assets/doa-sigmoid-label.png' : 'assets/research-whiteboard.webp';
+  const alt = paper ? 'The complete sigmoid-label and derivative plots with the source and peak angles.'
+    : 'Complete, uncropped photograph of Lifeng Wang’s research whiteboard.';
+  return `<div class="ex-reader ${paper ? 'ex-paper-reader' : ''}">
+    <div class="ex-reader-nav"><button type="button" class="ex-next" data-action="${paper ? 'paper-back' : 'board-back'}">${paper ? 'Back to manuscript' : 'Back to notebook'}</button>
+      <div class="ex-controls">${zoomButton()}<a href="${file}" target="_blank" rel="noopener">Open original image</a></div></div>
+    ${imageViewport(file, alt, paper ? 3600 : 960, paper ? 1440 : 1280)}</div>`;
 }
 
 function pier() {
@@ -109,9 +121,10 @@ function pier() {
   const photo = photographs[photoIndex];
   return `<div class="ex-reader">
     <div class="ex-reader-nav"><button class="ex-next" type="button" data-action="contact-sheet">All photographs</button>
-      <div class="ex-controls"><button type="button" class="ex-square" data-action="previous" aria-label="Previous photograph">‹</button>
+      <div class="ex-controls">${zoomButton()}<button type="button" class="ex-square" data-action="previous" aria-label="Previous photograph">‹</button>
       <button type="button" class="ex-square" data-action="next" aria-label="Next photograph">›</button></div></div>
-    <figure class="ex-photo-full"><img class="ex-full" src="assets/${photo.file}" alt="${photo.alt}">
+    <figure class="ex-photo-full">${imageViewport('assets/' + photo.file, photo.alt,
+      photoIndex === 1 ? 1280 : 960, photoIndex === 1 ? 960 : 1280)}
       <figcaption><div aria-live="polite"><strong>${photo.place}</strong><span>${photo.subject}</span></div>
         <a href="assets/${photo.file}" target="_blank" rel="noopener">Open original image</a></figcaption>
     </figure></div>`;
@@ -121,8 +134,9 @@ function investing() {
   const chart = 'assets/holdings-chart.svg';
   if (holdingsExpanded) return `<div class="ex-reader ex-allocation-reader">
     <div class="ex-reader-nav"><button type="button" class="ex-next" data-action="holdings-back">Back to holdings</button>
-      <a href="${chart}" target="_blank" rel="noopener">Open original chart</a></div>
-    <img class="ex-full" src="${chart}" width="800" height="1000" alt="Personal portfolio allocation around a miniature coastal trading studio: ${holdings.map(([name, share]) => name + ' ' + share + '%').join(', ')}.">
+      <div class="ex-controls">${zoomButton()}<a href="${chart}" target="_blank" rel="noopener">Open original chart</a></div></div>
+    ${imageViewport(chart, 'Personal portfolio allocation around a miniature coastal trading studio: ' +
+      holdings.map(([name, share]) => name + ' ' + share + '%').join(', ') + '.', 800, 1000)}
   </div>`;
   return `<article class="ex-ledger"><header class="ex-story"><h3>Personal holdings</h3></header>
     <div class="ex-accounts"><button type="button" class="ex-allocation-preview" data-action="holdings-full">
@@ -133,16 +147,20 @@ function investing() {
       <thead><tr><th scope="col">Holding</th><th scope="col">Share</th></tr></thead>
       <tbody>${holdings.map(([name, share]) => `<tr><th scope="row">${name}</th><td>${share}%</td></tr>`).join('')}</tbody>
       <tfoot><tr><th scope="row">Total</th><td>100%</td></tr></tfoot></table>
-    <p class="ex-fine">Personal holdings, not investment advice.</p></section></div>
+    <p class="ex-fine">Personal holdings, not investment advice.</p>
     <section class="ex-platform"><h4>My own trading platform</h4>
       <p>Value investing interests me because it starts with understanding a business. I also build my own trading platform, a personal software project alongside that interest.</p>
-    </section></article>`;
+    </section></section></div></article>`;
 }
 
 function about() {
-  return `<div class="ex-bio"><dl><div><dt>Education</dt><dd><strong>Xi’an Jiaotong-Liverpool University</strong><br>Data Science and Big Data Technology, and Innovation and Entrepreneurship.</dd></div>
-    <div><dt>Experience</dt><dd><strong>China Mobile</strong><br>Network security operations.<br><br><strong>Shanghai Weiqu Network Technology</strong><br>Document-processing workflows.</dd></div>
-    <div><dt>On GitHub</dt><dd class="ex-links"><a href="${profileUrl}" target="_blank" rel="noopener">Personal profile</a><a href="${profileUrl}/LIfengWang666.github.io" target="_blank" rel="noopener">Public website repository</a></dd></div></dl></div>`;
+  return `<article class="ex-bio"><section class="ex-education"><p class="ex-meta">Education</p><h3>Xi’an Jiaotong-Liverpool University</h3>
+      <p>Data Science and Big Data Technology, and Innovation and Entrepreneurship.</p></section>
+    <section><h4 class="ex-meta">Experience</h4>
+      <p class="ex-position"><strong>China Mobile</strong>Network security operations.</p>
+      <p class="ex-position"><strong>Shanghai Weiqu Network Technology</strong>Document-processing workflows.</p></section>
+    <section><h4 class="ex-meta">On GitHub</h4><div class="ex-links"><a href="${profileUrl}" target="_blank" rel="noopener">Personal profile</a>
+      <a href="${profileUrl}/LIfengWang666.github.io" target="_blank" rel="noopener">Public website repository</a></div></section></article>`;
 }
 
 // Conventional delay-and-sum power for a half-wavelength linear array.
@@ -169,12 +187,15 @@ function startPlot() {
     return;
   }
   function paint() {
-    const width = Math.max(1, canvas.clientWidth);
-    const height = Math.max(1, canvas.clientHeight);
+    const displayWidth = Math.max(1, canvas.clientWidth);
+    const displayHeight = Math.max(1, canvas.clientHeight);
     const scale = Math.min(3, window.devicePixelRatio || 1);
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
-    context.setTransform(scale, 0, 0, scale, 0, 0);
+    const typeScale = Math.max(1, Math.min(1.55, displayWidth / 435, displayHeight / 215));
+    const width = displayWidth / typeScale;
+    const height = displayHeight / typeScale;
+    canvas.width = Math.round(displayWidth * scale);
+    canvas.height = Math.round(displayHeight * scale);
+    context.setTransform(scale * typeScale, 0, 0, scale * typeScale, 0, 0);
     const angle = Number(slider.value);
     const x = degrees => 39 + (width - 59) * (degrees + 90) / 180;
     const y = db => 25 + (height - 71) * db / -30;
@@ -222,15 +243,20 @@ function render(focusSelector) {
   disconnectPlot();
   labMenu.hidden = stop !== 'lab';
   for (const button of labMenu.children) {
-    button.setAttribute('aria-pressed', button.dataset.lab === (labPage === 'full' ? 'board' : labPage));
+    const section = labPage === 'full' ? 'board' : labPage.replace('-full', '');
+    button.setAttribute('aria-pressed', button.dataset.lab === section);
   }
-  if (stop === 'lab') body.innerHTML = labPage === 'full' ? boardFull() : lab();
+  if (stop === 'lab') body.innerHTML = labPage === 'full' || labPage === 'paper-full' ? labReader() : lab();
   if (stop === 'pier') body.innerHTML = pier();
   if (stop === 'investing') body.innerHTML = investing();
   if (stop === 'about') body.innerHTML = about();
   if (stop === 'lab' && labPage === 'array') startPlot();
-  if (focusSelector) dialog.querySelector(focusSelector)?.focus({ preventScroll: true });
   body.scrollTop = 0;
+  if (focusSelector) {
+    const target = dialog.querySelector(focusSelector);
+    target?.focus({ preventScroll: true });
+    if (target && body.contains(target)) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
 }
 
 export function openStop(id, trigger) {
@@ -260,7 +286,10 @@ dialog.addEventListener('close', () => {
   stop = null;
   disconnectPlot();
   body.replaceChildren();
-  if (opener?.isConnected && !opener.disabled) opener.focus({ preventScroll: true });
+  if (opener?.isConnected && !opener.disabled) {
+    const closedMenu = opener.closest('details:not([open])');
+    (closedMenu?.querySelector('summary') || opener).focus({ preventScroll: true });
+  }
   opener = null;
   document.dispatchEvent(new CustomEvent('stop:close', { detail: { id } }));
 });
@@ -271,10 +300,30 @@ function stepPhoto(offset, focusAction) {
 }
 
 dialog.addEventListener('click', event => {
+  event.stopPropagation();
   const button = event.target.closest('button');
   if (!button) return;
   const action = button.dataset.action;
   if (action === 'close') return closeStop();
+  if (action === 'zoom') {
+    const viewport = body.querySelector('.ex-viewport');
+    const enlarged = button.getAttribute('aria-pressed') === 'false';
+    button.setAttribute('aria-pressed', String(enlarged));
+    button.textContent = enlarged ? 'Zoom out' : 'Zoom in';
+    viewport.classList.toggle('ex-enlarged', enlarged);
+    if (enlarged) {
+      viewport.tabIndex = 0;
+      viewport.setAttribute('role', 'region');
+      viewport.setAttribute('aria-label', 'Enlarged image, scroll to pan');
+      viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+      viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) / 2;
+    } else {
+      viewport.removeAttribute('tabindex');
+      viewport.removeAttribute('role');
+      viewport.removeAttribute('aria-label');
+    }
+    return;
+  }
   if (button.dataset.lab) {
     labPage = button.dataset.lab;
     render('.ex-tabs [data-lab="' + labPage + '"]');
@@ -298,10 +347,15 @@ dialog.addEventListener('click', event => {
     labPage = action === 'board-full' ? 'full' : 'board';
     render(action === 'board-full' ? '[data-action="board-back"]' : '[data-action="board-full"]');
   }
+  if (action === 'paper-full' || action === 'paper-back') {
+    labPage = action === 'paper-full' ? 'paper-full' : 'paper';
+    render(action === 'paper-full' ? '[data-action="paper-back"]' : '[data-action="paper-full"]');
+  }
 });
 
 dialog.addEventListener('keydown', event => {
   if (stop !== 'pier' || photoIndex < 0 || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.target.closest('.ex-viewport.ex-enlarged')) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     event.stopPropagation();

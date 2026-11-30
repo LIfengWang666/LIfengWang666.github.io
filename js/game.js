@@ -1,8 +1,10 @@
 import { createDrive } from './physics.js';
-import { openStop } from './stops.js';
+import { openStop } from './stops.js?v=tide-title-3';
 
 const canvas = document.getElementById('world');
 const shell = document.body;
+const titleScreen = document.querySelector('[data-title-screen]');
+const gameSurfaces = document.querySelectorAll('.scene, .hud-top, .console, .bottom-keys, .touch, .skip');
 const stopDialog = document.getElementById('stop-dialog');
 const driveButton = document.querySelector('[data-action="drive"]');
 const resetButton = document.querySelector('[data-action="reset"]');
@@ -35,6 +37,8 @@ let animation = 0;
 let previousTime = 0;
 let elapsedTime = 0;
 let lastDraw = 0;
+let entered = false;
+let openingKey = null;
 
 const outputs = {};
 for (const field of ['location', 'speed', 'status', 'progress']) {
@@ -106,7 +110,7 @@ function render() {
 }
 
 function enterDrive(focus = true) {
-  if (!drive || !world || mode === 'fallback' || stopDialog.open) return;
+  if (!entered || !drive || !world || mode === 'fallback' || stopDialog.open) return;
   if (mode !== 'driving') {
     if (document.documentElement.dataset.worldReady !== 'true') return;
     setMode('driving');
@@ -116,7 +120,7 @@ function enterDrive(focus = true) {
 }
 
 function overview() {
-  if (!drive || document.documentElement.dataset.worldReady !== 'true') return;
+  if (!entered || !drive || document.documentElement.dataset.worldReady !== 'true') return;
   clearInput();
   drive.stop();
   setMode('overview');
@@ -196,7 +200,43 @@ function showFallback(error) {
   document.documentElement.dataset.worldReady = 'false';
   setMode('fallback');
   writeAll(outputs.status, 'Choose a stop from the itinerary to explore.');
+  if (document.activeElement === document.body || document.activeElement === canvas) {
+    document.querySelector('.route-menu > summary')?.focus({preventScroll:true});
+  }
 }
+
+function startExperience() {
+  if (entered) return;
+  entered = true;
+  shell.dataset.entered = 'true';
+  for (const surface of gameSurfaces) surface.inert = false;
+  if (titleScreen) titleScreen.hidden = true;
+  initialise();
+}
+
+// Consume the opener, including repeats. Holding W to enter must not launch the car.
+document.addEventListener('keydown', event => {
+  if (entered) {
+    if (openingKey !== null && event.code === openingKey) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    return;
+  }
+  if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing ||
+      ['Shift','Control','Alt','Meta','CapsLock','NumLock','ScrollLock','F5','F11','F12'].includes(event.key)) return;
+  openingKey = event.code;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  startExperience();
+}, true);
+
+document.addEventListener('click', event => {
+  if (entered || !titleScreen?.contains(event.target)) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  startExperience();
+}, true);
 
 document.addEventListener('click', event => {
   for (const menu of document.querySelectorAll('details[open]')) {
@@ -219,7 +259,7 @@ for (const menu of document.querySelectorAll('details')) {
 }
 
 document.addEventListener('keydown', event => {
-  if (stopDialog.open || event.altKey || event.ctrlKey || event.metaKey ||
+  if (!entered || stopDialog.open || event.altKey || event.ctrlKey || event.metaKey ||
       event.target.closest?.('dialog, input, select, textarea, [contenteditable="true"]')) return;
   const menu = document.querySelector('details[open]');
   if (menu) {
@@ -246,7 +286,7 @@ document.addEventListener('keydown', event => {
     return;
   }
   if (event.repeat || mode !== 'driving') return;
-  if (event.code === 'KeyE' || (event.code === 'Enter' && !event.target.closest?.('button, a[href], summary'))) {
+  if (['KeyE','Digit1','Numpad1'].includes(event.code) || (event.code === 'Enter' && !event.target.closest?.('button, a[href], summary'))) {
     event.preventDefault();
     interact(canvas);
   } else if (event.code === 'KeyR') {
@@ -254,7 +294,10 @@ document.addEventListener('keydown', event => {
     recoverAtLab();
   }
 });
-document.addEventListener('keyup', event => driveKeys.delete(event.code));
+document.addEventListener('keyup', event => {
+  driveKeys.delete(event.code);
+  if (event.code === openingKey) openingKey = null;
+});
 
 for (const button of document.querySelectorAll('[data-drive]')) {
   button.addEventListener('pointerdown', event => {
@@ -283,7 +326,7 @@ document.addEventListener('stop:close', () => {
 });
 document.addEventListener('portfolio:drive', () => enterDrive());
 document.addEventListener('portfolio:overview', overview);
-window.addEventListener('blur', pause);
+window.addEventListener('blur', () => { openingKey = null; pause(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     pause();
@@ -300,7 +343,7 @@ async function initialise() {
   document.documentElement.dataset.worldReady = 'loading';
   setMode('loading');
   try {
-    const { createWorld, ROAD, ROAD_HALF_WIDTH, SPAWN, LAB, DOCK, INVEST } = await import('./world.js?v=coastal-detail-2');
+    const { createWorld, ROAD, ROAD_HALF_WIDTH, SPAWN, LAB, DOCK, INVEST } = await import('./world.js?v=tide-title-3');
     drive = createDrive(ROAD, ROAD_HALF_WIDTH, SPAWN, LAB, DOCK, INVEST);
     canvas.hidden = false;
     canvas.tabIndex = 0;
@@ -311,9 +354,15 @@ async function initialise() {
     document.documentElement.dataset.worldReady = 'true';
     setMode(openMap ? 'overview' : 'driving');
     render();
+    if (document.activeElement === document.body && !stopDialog.open) canvas.focus({preventScroll:true});
     resumeFrames();
   } catch (error) {
     showFallback(error);
   }
 }
-initialise();
+// A shared map link still opens the route overview directly. The normal URL always opens on the title.
+if (new URLSearchParams(location.search).get('view') === 'map') {
+  startExperience();
+} else {
+  for (const surface of gameSurfaces) surface.inert = true;
+}

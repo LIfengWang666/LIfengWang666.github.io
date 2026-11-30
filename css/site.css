@@ -29,12 +29,12 @@ button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visibl
   --right: max(var(--edge), env(safe-area-inset-right)); --bottom: max(var(--edge), env(safe-area-inset-bottom));
 }
 .scene, #world { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.scene { background: #b7d4ce url("../assets/coastal-arrival.webp?v=coastal-detail-2") center / cover no-repeat; }
+.scene { background: #b7d4ce url("../assets/coastal-arrival.webp?v=tide-title-3") center / cover no-repeat; }
 @media (max-width: 55rem) and (orientation: portrait) {
-  .scene { background-image: url("../assets/coastal-arrival-portrait.webp?v=coastal-detail-2"); }
+  .scene { background-image: url("../assets/coastal-arrival-portrait.webp?v=tide-title-3"); }
 }
 body[data-mode="fallback"][data-start-view="map"] .scene {
-  background: #aacfd0 url("../assets/harbour-overview.webp?v=coastal-detail-2") center / contain no-repeat;
+  background: #aacfd0 url("../assets/harbour-overview.webp?v=tide-title-3") center / contain no-repeat;
 }
 html[data-world-ready="true"] .scene { background-image: none; }
 html:not([data-world-ready="true"]) #world { visibility: hidden; }
@@ -44,6 +44,74 @@ html:not([data-world-ready="true"]) #world { visibility: hidden; }
 }
 #world { touch-action: none; outline-offset: -3px; }
 #world:focus-visible { outline: 2px solid rgb(240 245 210 / 75%); }
+body[data-entered="false"] :is(.hud-top,.console,.bottom-keys,.touch,.skip),
+body[data-entered="true"] .title-screen { display: none !important; }
+.title-screen {
+  --cream: #fff9e7; --gold: #f6d399;
+  position: absolute; inset: 0; z-index: 5; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-rows: auto minmax(0,1fr) auto; align-items: center;
+  padding: max(5dvh, var(--top)) max(6.7vw, var(--right)) max(5.5dvh, var(--bottom)) max(6.7vw, var(--left));
+  color: var(--cream);
+  background:
+    linear-gradient(0deg, rgb(4 31 34 / 72%), transparent 23%),
+    linear-gradient(90deg, rgb(5 37 42 / 97%) 0%, rgb(8 42 46 / 91%) 26%, rgb(12 46 48 / 65%) 46%, rgb(19 50 50 / 11%) 76%);
+}
+.title-mast, .title-copy, .title-route { position: relative; z-index: 1; }
+.title-mast { display: flex; align-items: center; gap: .85rem; font-weight: 650; font-size: .8rem; letter-spacing: .23em; text-transform: uppercase; }
+.title-mast .coast-mark { width: 2.13rem; }
+.title-mast::after { content: ""; width: 3.4rem; border-top: 1px solid rgb(246 211 153 / 55%); }
+.title-copy { width: fit-content; max-width: 100%; }
+.title-copy h1 {
+  margin: 0; color: var(--cream); font: 740 clamp(6.4rem,min(13.4vw,20.2dvh),15.5rem)/.86 "Bricolage Grotesque", sans-serif;
+  letter-spacing: -.045em;
+}
+.title-copy h1 em {
+  display: block; width: fit-content; margin-left: .24em; color: var(--gold);
+  font: italic 400 1.1em/.9 Georgia,"Times New Roman",serif; letter-spacing: -.07em;
+}
+.title-start {
+  display: inline-flex; align-items: center; gap: .84rem; min-height: 2.8rem; margin: clamp(1.45rem,5.2vh,3.6rem) 0 0 .24rem;
+  padding: .12rem .35rem .12rem 0; border: none; border-radius: 2rem; color: var(--cream); background: none;
+  font-size: clamp(.88rem,1.1vw,1.06rem); font-weight: 650; letter-spacing: .015em;
+}
+.launch-arrow { display: inline-grid; place-items: center; width: 2.75rem; aspect-ratio: 1; border: 1px solid #f1cc8b; border-radius: 50%; color: #153b3f; background: var(--gold); font: 400 1.6rem/1 Georgia,serif; }
+.title-start:is(:hover,:focus-visible) .launch-arrow { background: #fff5d9; }
+.title-route { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: 0; padding: 0; list-style: none; font-size: clamp(.7rem,1vw,.88rem); font-weight: 550; }
+.title-route li { display: inline-flex; align-items: center; gap: .48rem; white-space: nowrap; }
+.title-route li + li::before { content: ""; width: clamp(1rem,2.8vw,3.3rem); height: 1px; margin-inline: .25rem; background: rgb(246 211 153 / 61%); }
+.title-route li:first-child::before { content: ""; width: .43rem; aspect-ratio: 1; border-radius: 50%; margin-inline-end: .1rem; background: var(--gold); }
+.title-bearing {
+  position: absolute; z-index: -1; pointer-events: none; border: 1px solid rgb(255 241 196 / 32%); border-radius: 50%;
+  width: 52vw; aspect-ratio: 1; right: -15vw; top: -24vw;
+}
+.title-bearing::before, .title-bearing::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.title-bearing::before { inset: 9%; border: 1px dashed rgb(255 241 196 / 24%); }
+.title-bearing::after { inset: 20%; border: 1px solid rgb(255 241 196 / 23%); }
+.title-copy .offline-intro { position: static; width: auto; max-width: 24rem; padding: 0; margin-top: 1.6rem; font-weight: 600; }
+@media (max-width: 45rem) and (orientation: portrait) {
+  .title-screen {
+    padding: max(4dvh,var(--top)) max(6.6vw,var(--right)) max(4dvh,var(--bottom)) max(6.6vw,var(--left));
+    background: linear-gradient(0deg,rgb(4 31 34 / 88%),transparent 19%),
+      linear-gradient(155deg,rgb(5 37 42 / 96%) 0%,rgb(8 40 44 / 85%) 28%,rgb(12 44 46 / 40%) 55%,transparent 76%);
+  }
+  .title-copy { align-self: start; margin-top: clamp(2rem,7.5dvh,5rem); }
+  .title-copy h1 { font-size: clamp(4.7rem,20.9vw,8rem); }
+  .title-mast { gap: .62rem; font-size: .68rem; }
+  .title-mast .coast-mark { width: 1.85rem; }
+  .title-start { margin-top: clamp(1.15rem,3.9dvh,2rem); gap: .65rem; }
+  .launch-arrow { width: 2.55rem; }
+  .title-route { font-size: .74rem; }
+  .title-bearing { width: 75vw; top: 39%; right: -56vw; }
+}
+@media (max-height: 32rem) and (orientation: landscape) {
+  .title-screen { padding-block: max(3.6dvh,var(--top)) max(4dvh,var(--bottom)); }
+  .title-mast { font-size: .65rem; gap: .55rem; }
+  .title-mast .coast-mark { width: 1.5rem; }
+  .title-copy h1 { font-size: clamp(3.2rem,19.2dvh,6.1rem); }
+  .title-start { min-height: 2.5rem; margin-top: .9rem; font-size: .83rem; gap: .55rem; }
+  .launch-arrow { width: 2.2rem; font-size: 1.3rem; }
+  .title-route { font-size: .69rem; }
+}
 .glass, .popover {
   color: var(--pale); background: rgb(18 48 53 / 92%); border: 1px solid var(--rim);
   box-shadow: inset 0 1px rgb(251 250 227 / 7%), 0 3px 14px rgb(5 31 33 / 16%);
@@ -55,10 +123,11 @@ html:not([data-world-ready="true"]) #world { visibility: hidden; }
 }
 .hud-top > * { pointer-events: auto; }
 .identity {
-  display: inline-flex; align-items: center; gap: .72rem; min-height: 3.65rem; padding: .48rem 1rem .53rem .55rem;
-  border-radius: .85rem .34rem .85rem .34rem; text-decoration: none;
+  display: inline-flex; align-items: center; gap: .52rem; min-height: 2.65rem; padding: .33rem .82rem;
+  border-radius: .5rem; text-decoration: none; font-size: .75rem; letter-spacing: .12em;
 }
-.identity:hover h1 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
+.identity:is(:hover,:focus-visible) { background: #245155; }
+.live-light { width: .5rem; height: .5rem; flex: none; border-radius: 50%; background: #a7e8b5; box-shadow: 0 0 0 3px rgb(167 232 181 / 18%); }
 .coast-mark { position: relative; display: block; flex: none; width: 2.45rem; aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: #edc282; }
 .coast-mark::before {
   content: ""; position: absolute; inset: 11% 19% 15% 31%; background: #245257;
@@ -66,9 +135,6 @@ html:not([data-world-ready="true"]) #world { visibility: hidden; }
 }
 .coast-mark i { position: absolute; left: -15%; right: -10%; bottom: 16%; height: 14%; border-radius: 50% 66% 0 0; background: #245257; transform: rotate(-10deg); }
 .coast-mark::after { content: ""; position: absolute; left: -13%; right: -8%; bottom: 5%; border-top: 2px solid #245257; transform: rotate(-10deg); }
-.identity-copy { display: grid; gap: .18rem; white-space: nowrap; }
-.identity-copy h1 { margin: 0; font: 750 clamp(1.85rem,2.55vw,2.55rem)/1.02 "Bricolage Grotesque", sans-serif; letter-spacing: -.042em; }
-.identity-copy small { font: 650 .65rem/1.1 "Instrument Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--amber); }
 .hud-tools { position: relative; display: flex; align-items: stretch; gap: .08rem; padding: .22rem; border-radius: .54rem; }
 .hud-tools button, .hud-tools summary, .popover a { color: inherit; }
 .tool {
@@ -189,11 +255,7 @@ body[data-mode="fallback"] .manual { display: none; }
 @media (max-width: 39rem) {
   :root { --edge: .6rem; }
   .hud-top { gap: .3rem; }
-  .identity { min-height: 2.62rem; padding: .27rem .54rem .27rem .28rem; gap: .37rem; border-radius: .57rem .26rem .57rem .26rem; }
-  .coast-mark { width: 1.87rem; }
-  .identity-copy { gap: .13rem; }
-  .identity-copy h1 { font-size: 1.32rem; }
-  .identity-copy small { font-size: .59rem; letter-spacing: .075em; }
+  .identity { min-height: 2.5rem; padding-inline: .65rem; }
   .hud-tools { padding: .13rem; }
   .tool { min-height: 2.24rem; gap: .25rem; padding: .22rem .45rem; font-size: .82rem; }
   .manual .control-label { position: absolute; width: 1px; height: 1px; margin: -1px; clip-path: inset(50%); overflow: hidden; }
@@ -203,11 +265,6 @@ body[data-mode="fallback"] .manual { display: none; }
   .tool { padding-inline: .35rem; }
   .route-icon { display: none; }
 }
-@media (max-width: 22rem) {
-  .identity { padding-right: .38rem; gap: .27rem; }
-  .coast-mark { width: 1.34rem; }
-  .identity-copy h1 { font-size: 1.12rem; }
-}
 @media (max-height: 30rem) {
   :root { --edge: .57rem; }
   .identity { min-height: 2.55rem; padding-block: .23rem; }
@@ -215,10 +272,6 @@ body[data-mode="fallback"] .manual { display: none; }
   .popover { max-height: calc(100dvh - 4rem); }
   .console { padding-block: .48rem; }
   .trip-status { margin-top: .23rem; }
-}
-@media (max-height: 30rem) and (min-width: 39.01rem) {
-  .coast-mark { width: 1.9rem; }
-  .identity-copy h1 { font-size: 1.54rem; }
 }
 @media print {
   :root, html, body { background: white; }

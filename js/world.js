@@ -218,7 +218,7 @@ export function createWorld(canvas) {
   for(const x of [-18.25,-8.37]) box(x,1.83,-1.69,.13,2.85,.13,blue);
   box(-13.3,3.18,-1.94,10.28,.19,1.37,blue);
   box(-13.3,3.27,-2.0,10.42,.08,1.45,'#f3f1df');
-  // A mounted enamel nameplate keeps the author's name in a capture of the scene itself.
+  // Road-facing enamel station sign.
   box(-12.45,3.08,-1.23,6.58,.71,.14,'#183d46');
   const fascia=document.createElement('canvas');
   fascia.width=2048;fascia.height=212;
@@ -230,11 +230,10 @@ export function createWorld(canvas) {
   for(const x of [31,2017])for(const y of [31,181]){
     enamel.fillStyle='#c9b58c';enamel.beginPath();enamel.arc(x,y,5,0,TAU);enamel.fill();
   }
-  enamel.textBaseline='middle';enamel.fillStyle='#fff2d6';
-  enamel.font='bold 166px Georgia, serif';enamel.fillText('Lifeng Wang',92,108,1200);
-  enamel.fillStyle='#c9a86d';enamel.fillRect(1260,45,3,122);
-  enamel.textAlign='center';enamel.fillStyle='#ffdf9e';
-  enamel.font='bold 91px Arial, sans-serif';enamel.fillText('RADAR LAB',1645,109,620);
+  enamel.textBaseline='middle';enamel.textAlign='center';enamel.fillStyle='#fff2d6';
+  enamel.font='bold 146px Arial, sans-serif';enamel.fillText('RADAR LAB',1024,109);
+  enamel.fillStyle='#c9a86d';
+  enamel.fillRect(115,105,288,3);enamel.fillRect(1645,105,288,3);
   objectTexture(new THREE.CanvasTexture(fascia),-12.45,3.08,-1.151,6.50,.674);
   const labWindows=[-17.15,-15.65,-9.45];
   for(const x of labWindows){
