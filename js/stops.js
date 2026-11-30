@@ -28,7 +28,13 @@ if (!dialog.isConnected) document.body.append(dialog);
 
 dialog.innerHTML = `
   <header class="ex-head">
-    <div class="ex-heading"><span class="ex-beacon" aria-hidden="true"></span><h2 id="stop-title"></h2></div>
+    <div class="ex-heading"><span class="coast-mark" aria-hidden="true"><i></i></span>
+      <div><span class="ex-mast">Coastal Drive</span><h2 id="stop-title"></h2></div></div>
+    <nav class="ex-route" aria-label="Visit another stop">
+      <button type="button" data-visit="lab"><i class="station lab" aria-hidden="true"></i>Radar lab</button>
+      <button type="button" data-visit="pier"><i class="station pier" aria-hidden="true"></i>Travel pier</button>
+      <button type="button" data-visit="investing"><i class="station investing" aria-hidden="true"></i>Trading studio</button>
+    </nav>
     <button class="ex-close" type="button" data-action="close" aria-label="Close and return to the map" autofocus>Back to map <span aria-hidden="true">×</span></button>
   </header>
   <nav class="ex-tabs" aria-label="Laboratory exhibits" hidden>${labPages.map(([id, name]) =>
@@ -55,18 +61,19 @@ function lab() {
     <section class="ex-exhibit">
       <button class="ex-media ex-board" type="button" data-action="board-full" aria-label="Inspect the full research whiteboard photograph">
         <img src="assets/research-whiteboard.webp" width="960" height="1280" alt="Lifeng Wang’s research whiteboard with handwritten array-processing equations and a spatial spectrum.">
+        <span class="ex-image-action">Inspect full photograph</span>
       </button>
       <div class="ex-story"><h3>At the whiteboard</h3>
         <p>I sketch antenna models and spectra before I turn them into code. My undergraduate projects have used FMCW radar for ranging and for non-contact respiration and heartbeat sensing.</p>
         <button class="ex-next" type="button" data-lab="array">Try the array experiment</button>
       </div>
-      <div class="ex-tools"><button class="ex-text-button" type="button" data-action="board-full">Inspect full photograph</button></div>
     </section>`;
 
   if (labPage === 'paper') return `
     <section class="ex-exhibit">
       <button class="ex-media ex-paper" type="button" data-action="paper-full" aria-label="Open the full research figure">
         <img src="assets/doa-sigmoid-label.png" width="3600" height="1440" alt="A two-step sigmoid label next to its derivative, with peaks at the two source angles.">
+        <span class="ex-image-action">Open full figure</span>
       </button>
       <div class="ex-story"><h3>Where did that signal come from?</h3>
         <p class="ex-meta ex-paper-meta"><span>Under review at ICASSP 2027</span>
@@ -77,17 +84,16 @@ function lab() {
           <a href="https://2027.ieeeicassp.org/" target="_blank" rel="noopener">Conference site</a>
         </div>
       </div>
-      <div class="ex-tools"><button class="ex-text-button" type="button" data-action="paper-full">Open full figure</button></div>
     </section>`;
 
   return `
     <section class="ex-exhibit">
       <div class="ex-media ex-chart"><canvas role="img" aria-label="Normalised array power versus steering angle"></canvas></div>
       <div class="ex-story"><h3>Steer an antenna array</h3>
-        <p>Move the source angle and follow the peak. The model uses eight sensors spaced half a wavelength apart.</p></div>
+        <p>Move the source angle and follow the peak. The model uses eight sensors spaced half a wavelength apart.</p>
       <div class="ex-tools ex-slider"><label for="stop-angle">Source angle</label>
         <input id="stop-angle" type="range" min="-60" max="60" step="1" value="24">
-        <output id="stop-angle-value" for="stop-angle">+24°</output></div>
+        <output id="stop-angle-value" for="stop-angle">+24°</output></div></div>
     </section>`;
 }
 
@@ -113,11 +119,11 @@ function labReader() {
 
 function pier() {
   if (photoIndex < 0) return `
-    <p class="ex-pier-intro">Open a photograph from my travels.</p>
+    <section class="ex-gallery"><h3>Travel photographs</h3>
     <div class="ex-postcards">${photographs.map((photo, index) => `
       <button class="ex-postcard" type="button" data-photo="${index}" aria-label="View full photograph: ${photo.place}, ${photo.subject}">
         <img src="assets/${photo.file}" width="300" height="400" alt="${photo.alt}">
-        <span><strong>${photo.place}</strong><small>${photo.subject}</small></span></button>`).join('')}</div>`;
+        <span><strong>${photo.place}</strong><small>${photo.subject}</small></span></button>`).join('')}</div></section>`;
   const photo = photographs[photoIndex];
   return `<div class="ex-reader">
     <div class="ex-reader-nav"><button class="ex-next" type="button" data-action="contact-sheet">All photographs</button>
@@ -138,12 +144,12 @@ function investing() {
     ${imageViewport(chart, 'Personal portfolio allocation around a miniature coastal trading studio: ' +
       holdings.map(([name, share]) => name + ' ' + share + '%').join(', ') + '.', 800, 1000)}
   </div>`;
-  return `<article class="ex-ledger"><header class="ex-story"><h3>Personal holdings</h3></header>
+  return `<article class="ex-ledger">
     <div class="ex-accounts"><button type="button" class="ex-allocation-preview" data-action="holdings-full">
-      <img src="assets/holdings-wheel.svg" width="650" height="650" alt="">
-      <span>View full allocation chart</span>
+      <img src="assets/holdings-wheel.svg?v=coastal-exhibits-5" width="650" height="650" alt="">
+      <span class="ex-image-action">View full allocation chart</span>
     </button>
-    <section class="ex-book"><table><caption class="ex-meta">Portfolio allocation</caption>
+    <section class="ex-book"><h3>Personal holdings</h3><table><caption>Portfolio allocation</caption>
       <thead><tr><th scope="col">Holding</th><th scope="col">Share</th></tr></thead>
       <tbody>${holdings.map(([name, share]) => `<tr><th scope="row">${name}</th><td>${share}%</td></tr>`).join('')}</tbody>
       <tfoot><tr><th scope="row">Total</th><td>100%</td></tr></tfoot></table>
@@ -269,6 +275,10 @@ export function openStop(id, trigger) {
   holdingsExpanded = false;
   dialog.dataset.stop = id;
   dialog.querySelector('#stop-title').textContent = labels[id];
+  for (const station of dialog.querySelectorAll('[data-visit]')) {
+    if (station.dataset.visit === id) station.setAttribute('aria-current', 'location');
+    else station.removeAttribute('aria-current');
+  }
   if (!wasOpen) dialog.showModal();
   render();
   dialog.querySelector('.ex-close').focus({ preventScroll: true });
@@ -305,6 +315,13 @@ dialog.addEventListener('click', event => {
   if (!button) return;
   const action = button.dataset.action;
   if (action === 'close') return closeStop();
+  if (button.dataset.visit) {
+    if (button.dataset.visit !== stop) {
+      openStop(button.dataset.visit);
+      button.focus({ preventScroll: true });
+    }
+    return;
+  }
   if (action === 'zoom') {
     const viewport = body.querySelector('.ex-viewport');
     const enlarged = button.getAttribute('aria-pressed') === 'false';

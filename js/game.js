@@ -1,5 +1,5 @@
 import { createDrive } from './physics.js';
-import { openStop } from './stops.js?v=tide-title-3';
+import { openStop } from './stops.js?v=coastal-exhibits-5';
 
 const canvas = document.getElementById('world');
 const shell = document.body;
@@ -343,7 +343,7 @@ async function initialise() {
   document.documentElement.dataset.worldReady = 'loading';
   setMode('loading');
   try {
-    const { createWorld, ROAD, ROAD_HALF_WIDTH, SPAWN, LAB, DOCK, INVEST } = await import('./world.js?v=field-stations-4');
+    const { createWorld, ROAD, ROAD_HALF_WIDTH, SPAWN, LAB, DOCK, INVEST } = await import('./world.js?v=coastal-exhibits-5');
     drive = createDrive(ROAD, ROAD_HALF_WIDTH, SPAWN, LAB, DOCK, INVEST);
     canvas.hidden = false;
     canvas.tabIndex = 0;

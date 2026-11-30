@@ -1,92 +1,94 @@
 import {sculpt,loft,sweep,line,paint,oval,stroke} from './visitor-sculpt.js';
 
 function laprasEye(c,x,side) {
-  c.save();c.translate(x,108);c.scale(side,1);
-  // A low upper lid cuts across both the iris and the inner white wedge.
-  const socket=new Path2D('M-47 23 C-25 -3 8 -20 43 -17 Q41 6 32 25 C10 33 -22 33 -47 23 Z');
-  c.fillStyle='#304652';c.fill(socket);c.save();c.clip(socket);
-  c.fillStyle='#f6f8ed';c.fill(new Path2D('M-41 22 Q-7 -12 38 -13 L29 22 Q-5 33 -41 22 Z'));
-  c.fillStyle='#544438';c.fill(new Path2D('M1 -17 Q-6 1 -1 28 Q18 31 34 24 L41 -18 Z'));
-  c.fillStyle='#9c815b';c.fill(new Path2D('M3 -17 Q-3 3 3 25 Q18 30 30 21 L38 -16 Z'));
-  oval(c,18,-4,11,23,'#383432');oval(c,22,-7,6,14,'#fffbec');
+  c.save();c.translate(x,112);c.scale(side,1.13);
+  const lid=new Path2D('M-48 17 Q-20 -11 12 -16 Q29 -18 43 -15 Q40 6 30 20 C6 29 -25 29 -48 17 Z');
+  c.fillStyle='#273f50';c.fill(lid);c.clip(lid);
+  c.fillStyle='#fcfaf1';c.fill(new Path2D('M-42 16 C-27 0 -5 -10 13 -12 L38 -12 Q34 10 28 17 Q3 28 -42 16 Z'));
+  c.fillStyle='#756149';c.fill(new Path2D('M-1 -14 C-8 -4 -9 14 -1 23 Q14 27 28 16 L35 -15 Z'));
+  c.fillStyle='#352e2b';c.fill(new Path2D('M3 -14 L30 -15 L27 4 Q22 20 12 19 C1 18 -1 5 3 -14 Z'));
+  oval(c,16,-5,6.6,9.2,'#fffdf3',.12);
   c.restore();
-  stroke(c,'#304652',4.7,[-44,22,-20,-4,14,-19,44,-17]);
-  stroke(c,'#477081',3.8,[-44,4,-36,-11,-24,-26,-11,-32]);
+  c.save();c.translate(x,112);c.scale(side,1.13);
+  stroke(c,'#355668',3.0,[-43,0,-38,-12,-28,-19,-17,-23]);
   c.restore();
 }
 
 export function makeLapras() {
-  const {piece,egg,finish}=sculpt(),blue='#65a8c2',cream='#e9d5a3';
-  const flank=paint(blue,c=>{
-    c.fillStyle=cream;c.fillRect(0,717,1000,283);
-    c.beginPath();c.moveTo(327,742);c.bezierCurveTo(373,591,402,415,429,205);
-    c.bezierCurveTo(469,170,527,171,571,205);c.bezierCurveTo(594,418,626,594,673,742);
-    c.closePath();c.fill();
-    for(const s of [-1,1])for(const [x,y,w,h,r] of [[244,430,18,34,.5],[284,529,22,26,-.2],
-        [328,397,22,36,.45],[361,544,14,20,-.32],[190,537,14,18,.2]])
-      oval(c,500+s*x,y,w,h,'#487f9e',s*r);
-  });
-  piece(loft([[-.23,.12,.40,-.05],[-.15,.43,.74,-.06],[.02,.582,.927,-.095],
-    [.22,.618,.91,-.10],[.40,.50,.73,-.11],[.53,.34,.48,-.14],[.56,.01,.02,-.16]]),
-    '#fff',{map:flank});
-  for(const s of [-1,1])for(const front of [false,true]){
-    const z=front?.32:-.59;
-    const paddle=front?[[s*.37,.18,z,.10,.071],[s*.52,.114,z+.09,.18,.081],
-      [s*.69,.044,z+.20,.202,.072],[s*.845,.005,z+.32,.128,.05],[s*.966,-.005,z+.44,.009,.008]]:
-      [[s*.39,.13,z,.098,.066],[s*.53,.092,z-.04,.14,.061],[s*.65,.029,z-.16,.148,.054],
-       [s*.75,.01,z-.27,.089,.040],[s*.849,.001,z-.387,.006,.007]];
-    piece(sweep(paddle,{axis:[0,0,1],sides:18,steps:4}),blue);
-  }
-  piece(sweep([[0,.11,-.71,.21,.12],[0,.067,-.94,.164,.090],[.035,.01,-1.15,.081,.051],[.080,-.028,-1.31,.006,.006]]),blue);
-  const throat=paint(blue,c=>{
-    c.fillStyle=cream;c.beginPath();c.moveTo(347,1000);
-    c.bezierCurveTo(359,780,374,517,391,346);c.bezierCurveTo(404,289,418,269,408,243);
-    c.bezierCurveTo(391,226,346,211,342,165);c.bezierCurveTo(342,151,350,151,358,162);
-    c.bezierCurveTo(383,182,443,177,500,177);c.bezierCurveTo(559,177,617,184,642,162);
-    c.bezierCurveTo(651,151,658,151,658,166);c.bezierCurveTo(654,213,607,226,591,244);
-    c.bezierCurveTo(582,269,595,293,608,345);c.bezierCurveTo(627,520,642,806,656,1000);c.closePath();c.fill();
+  const {piece,egg,finish}=sculpt(),blue='#69b3d2',cream='#efdeb2',spot='#4487a7';
+  const skin=paint(blue,c=>{
+    // A single throat-and-body surface carries the ventral marking all the
+    // way from the lower jaw to the belly without a seam at water level.
+    c.fillStyle=cream;c.beginPath();c.moveTo(0,867);
+    c.bezierCurveTo(115,852,280,880,354,799);c.bezierCurveTo(399,697,398,398,418,240);
+    c.bezierCurveTo(395,218,355,206,344,175);c.bezierCurveTo(350,154,373,185,406,177);
+    c.bezierCurveTo(457,171,544,181,591,174);c.bezierCurveTo(631,174,646,151,656,170);
+    c.bezierCurveTo(651,209,609,226,582,241);c.bezierCurveTo(602,398,603,699,646,799);
+    c.bezierCurveTo(721,880,884,851,1000,867);c.lineTo(1000,1000);c.lineTo(0,1000);c.closePath();c.fill();
     for(const s of [-1,1]){
-      laprasEye(c,500+s*128,s);
-      oval(c,500+s*33,162,3.6,5.3,'#385e6b',s*.39);
-      oval(c,500+s*201,181,8,13,'#4b91ae',s*.29);
-      oval(c,500+s*218,209,4.5,7,'#4b91ae',s*.29);
+      laprasEye(c,500+s*142,s);
+      oval(c,500+s*36,150,3.3,3.5,'#3c6272',s*.3);
+      for(const [x,y,w,h,r] of [[212,206,13,17,.4],[190,257,8,12,-.4],[237,371,12,20,-.35],
+        [197,440,10,14,.20],[169,627,17,25,-.36],[223,702,18,27,.34],[254,652,10,16,-.26],[316,756,20,19,-.2]])
+        oval(c,500+s*x,y,w,h,spot,s*r);
     }
-    stroke(c,'#476b74',3.7,[349,158,383,183,445,176,500,177,554,176,617,184,651,158]);
+    stroke(c,'#4a6572',3,[347,172,374,182,414,177,490,176,557,178,620,182,651,168]);
   });
-  piece(loft([[.142,.33,.36,.22],[.36,.345,.36,.32],[.62,.253,.245,.41],
-    [.91,.180,.178,.52],[1.14,.153,.151,.60],[1.28,.207,.197,.65],[1.36,.306,.330,.78],
-    [1.442,.366,.430,.796],[1.54,.353,.334,.709],[1.636,.276,.251,.65],
-    [1.702,.144,.153,.635],[1.725,.007,.011,.62]],{sides:34,steps:4}),'#fff',{map:throat});
-  for(const s of [-1,1]){
-    piece(sweep([[s*.202,1.56,.611,.073,.077],[s*.289,1.62,.562,.101,.090],
-      [s*.36,1.69,.526,.085,.081]],{axis:[0,0,1],sides:18}),blue);
-    egg(blue,s*.373,1.707,.527,.306,.315,.2,0,s*.644,0,22);
-    const curl=[];
-    for(let i=0;i<=15;i++){
-      const t=i/15,angle=-1.74-4.88*t,radius=.96-.80*t;
-      const sideways=.153*Math.cos(angle)*radius,up=.1575*Math.sin(angle)*radius;
-      const outward=.10*Math.sqrt(1-radius*radius)+.002;
-      curl.push([s*(.373+.80*sideways+.60*outward),1.707+up,.527-.60*sideways+.80*outward]);
-    }
-    piece(line(curl,.0065),'#4c839a');
+  piece(loft([[-.23,.12,.40,-.05],[-.15,.43,.74,-.063],[.02,.576,.921,-.094],
+    [.21,.614,.91,-.103],[.32,.544,.798,-.063],[.42,.444,.654,-.002],
+    [.51,.337,.50,.131],[.62,.25,.327,.33],[.78,.209,.205,.461],
+    [1.00,.164,.167,.551],[1.206,.148,.145,.582],[1.315,.184,.191,.637],
+    [1.377,.274,.314,.734],[1.424,.315,.389,.758],[1.482,.327,.404,.762],[1.55,.313,.339,.709],
+    [1.645,.269,.257,.637],[1.728,.138,.143,.614],[1.75,.006,.009,.61]],
+    {sides:44,steps:5}),'#fff',{map:skin});
+  for(const s of [-1,1])for(const front of [false,true]){
+    const z=front?.34:-.58;
+    const paddle=front?[[s*.37,.17,z,.12,.085],[s*.56,.135,z+.115,.212,.09],
+      [s*.752,.075,z+.239,.252,.075],[s*.944,.014,z+.36,.16,.048],[s*1.105,-.03,z+.445,.005,.006]]:
+      [[s*.37,.142,z,.115,.074],[s*.52,.104,z-.044,.161,.065],[s*.686,.063,z-.139,.168,.061],
+       [s*.825,.016,z-.244,.10,.038],[s*.929,-.016,z-.324,.006,.007]];
+    piece(sweep(paddle,{axis:[0,0,1],sides:26,steps:5,
+      shade:(_t,a)=>s*Math.cos(a)<-.42?cream:blue}),'#fff');
   }
-  piece(sweep([[0,1.635,.782,.075,.076],[0,1.71,.798,.066,.061],
-      [0,1.814,.83,.040,.041],[0,1.862,.859,.002,.003]],{sides:18}),blue);
-  const shell=paint('#9296a3',c=>{
-    for(let i=0;i<8;i++){
-      const x=i*125;
-      stroke(c,'#7b8393',11,[x,802,x+21,640,x+37,463,x+47,297]);
-      stroke(c,'#a3a5ac',5,[x+6,792,x+26,606,x+41,450,x+51,322]);
+  piece(sweep([[0,.11,-.71,.205,.109],[0,.075,-.98,.154,.087],
+    [.035,.01,-1.18,.073,.048],[.09,-.024,-1.34,.006,.006]]),blue);
+  for(const s of [-1,1]){
+    piece(sweep([[s*.192,1.576,.57,.073,.076],[s*.277,1.669,.512,.102,.093],
+      [s*.344,1.726,.476,.086,.083]],{axis:[0,0,1],sides:22}),blue);
+    const x=.359,y=1.744,z=.505;
+    egg(blue,s*x,y,z,.307,.327,.197,-.12,s*.53,s*.12,28);
+    const curl=[];
+    for(let i=0;i<=30;i++){
+      const t=i/30,angle=-2.17-5.15*t,radius=1-.87*t;
+      const sideways=.153*Math.cos(angle)*radius,dy=.161*Math.sin(angle)*radius;
+      const outward=.102*Math.sqrt(Math.max(0,1-radius*radius))+.003;
+      curl.push([s*(x+.86*sideways+.51*outward),y+dy,z-.51*sideways+.86*outward]);
     }
-    stroke(c,'#7e8896',9,[0,495,180,457,302,561,490,507,684,456,821,564,1000,495]);
+    piece(line(curl,.009),'#467f9c');
+  }
+  piece(sweep([[0,1.615,.784,.069,.079],[0,1.722,.815,.065,.062],
+    [0,1.798,.865,.040,.040],[0,1.838,.921,.004,.004]],{sides:22,steps:5}),blue);
+  const stone='#a3a2b0';
+  const shell=paint(stone,c=>{
+    // Small, deterministic flecks give the stone a different surface from skin.
+    for(let i=1;i<=190;i++){
+      const x=(i*683)%997,y=(i*i*71+i*149)%991;
+      oval(c,x,y,1.7+(i%4)*.8,2.3+(i%3)*1.5,i%3?'#999ba9':'#b0afbb');
+    }
+    stroke(c,'#797e90',5,[0,776,91,759,187,816,249,787,334,742,422,804,500,781,595,748,659,815,747,782,859,746,941,815,1000,776]);
   });
-  piece(loft([[.30,.34,.55,-.21],[.40,.50,.77,-.22],[.53,.52,.72,-.22],[.67,.41,.582,-.23],
-    [.775,.285,.41,-.23],[.814,.11,.16,-.23],[.822,.008,.01,-.23]],{sides:36}),
+  piece(loft([[.305,.341,.546,-.235],[.352,.454,.699,-.24],[.406,.515,.783,-.236],
+    [.48,.529,.772,-.237],[.598,.486,.680,-.255],[.726,.39,.514,-.263],
+    [.818,.239,.339,-.269],[.859,.099,.139,-.27],[.872,.007,.008,-.27]],{
+      sides:48,steps:5,rib:(a,h)=>1+.034*Math.cos(6*a+.37)*Math.sin(Math.PI*h)}),
     '#fff',{map:shell});
-  for(const [x,y,z,w,h] of [[-.36,.575,-.09,.112,.21],[.36,.575,-.09,.113,.21],[-.29,.59,-.52,.106,.20],
-    [.29,.59,-.52,.104,.20],[0,.738,-.25,.112,.24],[0,.67,.19,.094,.17],[0,.60,-.72,.081,.16]]){
-    piece(sweep([[x,y,z,w,w],[x*1.05,y+h*.36,z-.015,w*.91,w*.90],
-      [x*1.11,y+h*.78,z-.038,w*.48,w*.53],[x*1.15,y+h,z-.061,.008,.009]],{sides:14}),'#aeb0b5');
+  for(const [x,y,z,r,h] of [[-.362,.582,-.03,.115,.196],[.355,.577,-.03,.105,.172],
+    [-.293,.631,-.537,.110,.171],[.29,.625,-.527,.109,.182],
+    [.012,.769,-.258,.128,.269],[-.02,.678,.163,.086,.147],[-.01,.636,-.711,.091,.139]]){
+    piece(sweep([[x,y,z,r*1.30,r*1.32],[x*1.046,y+h*.28,z-.010,r*.95,r*.91],
+      [x*1.115,y+h*.78,z-.043,r*.67,r*.66],[x*1.15,y+h*.942,z-.048,r*.53,r*.52],
+      [x*1.155,y+h,z-.047,r*.16,r*.18],[x*1.155,y+h+.002,z-.047,.001,.001]],{sides:20,steps:4,
+        shade:t=>t<.61?stone:'#aba9b5'}),'#fff');
   }
   return finish();
 }

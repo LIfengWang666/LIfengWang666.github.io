@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { addCoastalVisitors } from './wildlife-models.js?v=field-stations-4';
+import { addCoastalVisitors } from './wildlife-models.js?v=coastal-exhibits-5';
 import { addCoastalEnvironment, surfaceGrain } from './coastal-environment.js?v=coastal-detail-2';
 import { createSurveyRover } from './survey-rover.js?v=field-stations-4';
 import { broadleafCrown, pineCanopy } from './coastal-trees.js';
