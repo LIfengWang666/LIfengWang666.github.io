@@ -1,5 +1,5 @@
 import { createDrive } from './physics.js';
-import { openStop } from './stops.js?v=coastal-exhibits-5';
+import { openStop } from './stops.js?v=coastal-signs-6';
 
 const canvas = document.getElementById('world');
 const shell = document.body;

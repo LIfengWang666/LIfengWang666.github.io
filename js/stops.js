@@ -65,7 +65,10 @@ function lab() {
       </button>
       <div class="ex-story"><h3>At the whiteboard</h3>
         <p>I sketch antenna models and spectra before I turn them into code. My undergraduate projects have used FMCW radar for ranging and for non-contact respiration and heartbeat sensing.</p>
-        <button class="ex-next" type="button" data-lab="array">Try the array experiment</button>
+        <div class="ex-lab-shelf">
+          <button type="button" data-lab="paper"><img src="assets/doa-sigmoid-label.png" width="3600" height="1440" alt=""><span>Read the manuscript</span></button>
+          <button type="button" data-lab="array"><img src="assets/array-response.png" width="1416" height="764" alt=""><span>Try the array experiment</span></button>
+        </div>
       </div>
     </section>`;
 
@@ -73,6 +76,7 @@ function lab() {
     <section class="ex-exhibit">
       <button class="ex-media ex-paper" type="button" data-action="paper-full" aria-label="Open the full research figure">
         <img src="assets/doa-sigmoid-label.png" width="3600" height="1440" alt="A two-step sigmoid label next to its derivative, with peaks at the two source angles.">
+        <span class="ex-plot-key"><span><i></i>Sigmoid label</span><span><i></i>Angular derivative</span></span>
         <span class="ex-image-action">Open full figure</span>
       </button>
       <div class="ex-story"><h3>Where did that signal come from?</h3>
@@ -90,7 +94,8 @@ function lab() {
     <section class="ex-exhibit">
       <div class="ex-media ex-chart"><canvas role="img" aria-label="Normalised array power versus steering angle"></canvas></div>
       <div class="ex-story"><h3>Steer an antenna array</h3>
-        <p>Move the source angle and follow the peak. The model uses eight sensors spaced half a wavelength apart.</p>
+        <p>Move the source angle and follow the peak in the array’s response.</p>
+      <dl class="ex-specs"><div><dt>Sensors</dt><dd>8</dd></div><div><dt>Spacing</dt><dd>½ wavelength</dd></div></dl>
       <div class="ex-tools ex-slider"><label for="stop-angle">Source angle</label>
         <input id="stop-angle" type="range" min="-60" max="60" step="1" value="24">
         <output id="stop-angle-value" for="stop-angle">+24°</output></div></div>

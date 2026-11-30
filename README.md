@@ -24,4 +24,4 @@ The site uses plain HTML, CSS and JavaScript modules, with Three.js bundled loca
 - The whiteboard and travel photographs are by Lifeng Wang. The WebP copies contain no camera metadata.
 - The Sigmoid label plot is from the public [Sigmoid DOA repository](https://github.com/LIfengWang666/sigmoid-doa/blob/main/figures/fig1_label.png).
 - Three.js is distributed under its [MIT license](vendor/three-LICENSE.txt).
-- Bricolage Grotesque and Instrument Sans are distributed under their bundled SIL Open Font Licenses.
+- The title and cockpit use Bricolage Grotesque and Instrument Sans. The exhibit signs use Barlow Semi Condensed by Jeremy Tribby. All three fonts are bundled locally with their SIL Open Font Licenses.
