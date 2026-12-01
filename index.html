@@ -9,16 +9,17 @@
   <link rel="icon" href="assets/initial.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="assets/coastal-arrival.webp?v=coastal-exhibits-5" media="not all and (max-width: 55rem) and (orientation: portrait)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/coastal-arrival-portrait.webp?v=coastal-exhibits-5" media="(max-width: 55rem) and (orientation: portrait)" fetchpriority="high">
-  <link rel="stylesheet" href="css/site.css?v=coastal-type-7">
+  <link rel="stylesheet" href="css/site.css?v=coastal-audio-8">
   <link rel="stylesheet" href="css/stops.css?v=coastal-type-7">
   <link rel="stylesheet" href="css/mobile-drive.css?v=tide-title-3">
   <noscript><style>.title-start,.title-route,.hud-top,.console,#world,.bottom-keys,.touch,.skip{display:none!important}</style></noscript>
-  <script type="module" src="js/game.js?v=coastal-signs-6"></script>
+  <script type="module" src="js/game.js?v=coastal-audio-8"></script>
   <script type="module" src="js/mobile-drive.js?v=tide-title-3"></script>
 </head>
 <body data-mode="loading" data-entered="false">
   <a class="skip" href="#world">Skip to driving controls</a>
   <main id="main" class="game-shell">
+    <audio id="coast-music" preload="none" loop src="assets/route-201.m4a"></audio>
     <div class="scene">
       <canvas id="world" tabindex="0" aria-label="Drive the coast road. Use W or the up arrow to accelerate, A and D to steer, Space to brake, and E to explore a stop."></canvas>
     </div>
@@ -66,6 +67,7 @@
           </div>
         </details>
       </nav>
+      <button type="button" class="music-switch glass" aria-label="Route 201 background music" aria-pressed="false" title="Play Route 201"><span aria-hidden="true">♫</span><span data-music-state>Music off</span></button>
     </header>
 
     <section class="console glass" aria-label="Position and speed">

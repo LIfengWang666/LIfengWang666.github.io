@@ -4,6 +4,9 @@ import { openStop } from './stops.js?v=coastal-signs-6';
 const canvas = document.getElementById('world');
 const shell = document.body;
 const titleScreen = document.querySelector('[data-title-screen]');
+const music = document.getElementById('coast-music');
+const musicSwitch = document.querySelector('.music-switch');
+const musicState = musicSwitch.querySelector('[data-music-state]');
 const gameSurfaces = document.querySelectorAll('.scene, .hud-top, .console, .bottom-keys, .touch, .skip');
 const stopDialog = document.getElementById('stop-dialog');
 const driveButton = document.querySelector('[data-action="drive"]');
@@ -39,6 +42,33 @@ let elapsedTime = 0;
 let lastDraw = 0;
 let entered = false;
 let openingKey = null;
+let musicEnabled = true;
+let resumeMusicOnReturn = false;
+try {
+  musicEnabled = localStorage.getItem('coastal-drive-music') !== 'off';
+} catch { /* Storage may be disabled. The preference still works for this visit. */ }
+
+function showMusicState() {
+  const playing = !music.paused && !music.error;
+  musicSwitch.setAttribute('aria-pressed', String(playing));
+  musicSwitch.title = playing ? 'Pause Route 201' : 'Play Route 201';
+  musicState.textContent = playing ? 'Music on' : 'Music off';
+}
+
+function playMusic() {
+  if (music.error) music.load();
+  music.play().catch(showMusicState);
+}
+
+for (const event of ['playing', 'pause', 'error']) music.addEventListener(event, showMusicState);
+musicSwitch.addEventListener('click', () => {
+  musicEnabled = music.paused || Boolean(music.error);
+  try {
+    localStorage.setItem('coastal-drive-music', musicEnabled ? 'on' : 'off');
+  } catch { /* Playback is independent of storage availability. */ }
+  if (musicEnabled) playMusic();
+  else music.pause();
+});
 
 const outputs = {};
 for (const field of ['location', 'speed', 'status', 'progress']) {
@@ -205,10 +235,11 @@ function showFallback(error) {
   }
 }
 
-function startExperience() {
+function startExperience(userInitiated = true) {
   if (entered) return;
   entered = true;
   shell.dataset.entered = 'true';
+  if (userInitiated && musicEnabled) playMusic();
   for (const surface of gameSurfaces) surface.inert = false;
   if (titleScreen) titleScreen.hidden = true;
   initialise();
@@ -329,10 +360,16 @@ document.addEventListener('portfolio:overview', overview);
 window.addEventListener('blur', () => { openingKey = null; pause(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
+    resumeMusicOnReturn = !music.paused;
+    music.pause();
     pause();
     cancelAnimationFrame(animation);
     animation = 0;
-  } else resumeFrames();
+  } else {
+    resumeFrames();
+    if (resumeMusicOnReturn && musicEnabled) playMusic();
+    resumeMusicOnReturn = false;
+  }
 });
 window.addEventListener('resize', render);
 reducedMotion.addEventListener('change', render);
@@ -362,7 +399,7 @@ async function initialise() {
 }
 // A shared map link still opens the route overview directly. The normal URL always opens on the title.
 if (new URLSearchParams(location.search).get('view') === 'map') {
-  startExperience();
+  startExperience(false);
 } else {
   for (const surface of gameSurfaces) surface.inert = true;
 }
