@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="css/stops.css?v=coastal-type-7">
   <link rel="stylesheet" href="css/mobile-drive.css?v=tide-title-3">
   <noscript><style>.title-start,.title-route,.hud-top,.console,#world,.bottom-keys,.touch,.skip{display:none!important}</style></noscript>
-  <script type="module" src="js/game.js?v=coastal-audio-8"></script>
+  <script type="module" src="js/game.js?v=station-key-10"></script>
   <script type="module" src="js/mobile-drive.js?v=tide-title-3"></script>
 </head>
 <body data-mode="loading" data-entered="false">
@@ -21,7 +21,7 @@
   <main id="main" class="game-shell">
     <audio id="coast-music" preload="none" loop src="assets/route-201.m4a"></audio>
     <div class="scene">
-      <canvas id="world" tabindex="0" aria-label="Drive the coast road. Use W or the up arrow to accelerate, A and D to steer, Space to brake, and E to explore a stop."></canvas>
+      <canvas id="world" tabindex="0" aria-label="Drive the coast road. Use W or the up arrow to accelerate, A and D to steer, and Space to brake. When parked at a stop, press E to view its details. Press E again to return to the map."></canvas>
     </div>
 
     <section class="title-screen" data-title-screen aria-labelledby="coast-title">
@@ -61,8 +61,16 @@
         <details class="manual game-control" name="coast-menu">
           <summary class="tool" aria-label="Controls"><span class="tool-icon keys-icon" aria-hidden="true"></span><span class="control-label">Controls</span></summary>
           <div class="popover">
-            <dl class="keyboard-guide"><dt>Drive / reverse</dt><dd>W / S or ↑ / ↓</dd><dt>Steer</dt><dd>A / D or ← / →</dd><dt>Brake</dt><dd>Space</dd><dt>Explore a stop</dt><dd>E, Enter or 1</dd><dt>Map / drive</dt><dd>M or Esc</dd><dt>Return to lab</dt><dd>R</dd></dl>
-            <dl class="touch-guide" hidden><dt>Drive / reverse</dt><dd>Hold Gas / Reverse</dd><dt>Steer</dt><dd>Hold Left or Right</dd><dt>Park</dt><dd>Release Gas, hold Brake</dd><dt>Visit directly</dt><dd>Choose a place in Stops</dd></dl>
+            <dl class="keyboard-guide">
+              <dt>Drive / reverse</dt><dd>W / S or ↑ / ↓</dd>
+              <dt>Steer</dt><dd>A / D or ← / →</dd>
+              <dt>Brake</dt><dd>Space</dd>
+              <dt>View stop details when parked</dt><dd>E, Enter or 1</dd>
+              <dt>Close stop details</dt><dd>E again or Esc</dd>
+              <dt>Map / drive</dt><dd>M or Esc</dd>
+              <dt>Return to lab</dt><dd>R</dd>
+            </dl>
+            <dl class="touch-guide" hidden><dt>Drive / reverse</dt><dd>Hold Gas / Reverse</dd><dt>Steer</dt><dd>Hold Left or Right</dd><dt>Park</dt><dd>Release Gas, hold Brake</dd><dt>View stop details</dt><dd>Tap Open when parked</dd><dt>Close details</dt><dd>Tap Back to map</dd><dt>Visit directly</dt><dd>Choose a place in Stops</dd></dl>
             <button class="reset" type="button" data-action="reset" hidden>Return car to lab</button>
           </div>
         </details>

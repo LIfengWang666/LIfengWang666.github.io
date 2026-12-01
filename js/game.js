@@ -1,5 +1,5 @@
 import { createDrive } from './physics.js';
-import { openStop } from './stops.js?v=coastal-signs-6';
+import { closeStop, openStop } from './stops.js?v=coastal-signs-6';
 
 const canvas = document.getElementById('world');
 const shell = document.body;
@@ -290,8 +290,16 @@ for (const menu of document.querySelectorAll('details')) {
 }
 
 document.addEventListener('keydown', event => {
-  if (!entered || stopDialog.open || event.altKey || event.ctrlKey || event.metaKey ||
-      event.target.closest?.('dialog, input, select, textarea, [contenteditable="true"]')) return;
+  if (!entered || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
+      event.target.isContentEditable || event.target.closest?.('select, textarea, input:not([type="range"])')) return;
+  if (stopDialog.open) {
+    if (event.code === 'KeyE' && !event.repeat) {
+      event.preventDefault();
+      closeStop();
+    }
+    return;
+  }
+  if (event.target.closest?.('dialog, input')) return;
   const menu = document.querySelector('details[open]');
   if (menu) {
     if (event.code === 'Escape') {
